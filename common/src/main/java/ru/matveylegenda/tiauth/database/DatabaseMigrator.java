@@ -9,8 +9,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Properties;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import java.util.logging.Level;
 
 @Setter
@@ -27,20 +25,13 @@ public class DatabaseMigrator {
     private String sourceDatabaseUser = "";
     private String sourceDatabasePassword = "";
 
-    private final ExecutorService migrationExecutor;
-
     public DatabaseMigrator(Database database) {
         this.database = database;
-        this.migrationExecutor = Executors.newFixedThreadPool(1, r -> {
-            Thread thread = new Thread(r, "migration-worker");
-            thread.setDaemon(true);
-            return thread;
-        });
     }
 
     public CompletableFuture<Void> migrate() {
         CompletableFuture<Void> future = new CompletableFuture<>();
-        migrationExecutor.execute(() -> {
+        Thread.ofPlatform().name("migration-worker").daemon().start(() -> {
             List<AuthUser> authUsers = new ArrayList<>();
 
             try (Connection connection = getConnection(sourceDatabase);
@@ -156,7 +147,7 @@ public class DatabaseMigrator {
                                 future.complete(null);
                             }
                         });
-            } catch (SQLException e) {
+            } catch (Exception e) {
                 future.completeExceptionally(e);
                 Database.LOGGER.log(Level.WARNING, "Error during database query", e);
             }
