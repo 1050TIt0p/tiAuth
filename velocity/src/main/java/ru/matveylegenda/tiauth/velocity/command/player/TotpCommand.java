@@ -10,6 +10,7 @@ import dev.samstevens.totp.secret.SecretGenerator;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import java.util.concurrent.CompletableFuture;
 import java.util.logging.Level;
 import java.util.regex.Pattern;
 import net.kyori.adventure.text.Component;
@@ -98,19 +99,19 @@ public class TotpCommand implements SimpleCommand {
                 .thenCompose(user -> {
                     if (user == null) {
                         VelocityUtils.sendMessage(player, CachedComponents.IMP.player.login.notRegistered);
-                        return null;
+                        return CompletableFuture.completedFuture(null);
                     }
 
                     if (user.getTotpToken() != null && !user.getTotpToken().isEmpty()) {
                         VelocityUtils.sendMessage(player, CachedComponents.IMP.player.totp.alreadyEnabled);
-                        return null;
+                        return CompletableFuture.completedFuture(null);
                     }
 
                     if (MainConfig.IMP.auth.totp.needPassword) {
                         String password = args[1];
                         if (!authManager.getHash().verifyPassword(password, user.getPassword())) {
                             VelocityUtils.sendMessage(player, CachedComponents.IMP.player.checkPassword.wrongPassword);
-                            return null;
+                            return CompletableFuture.completedFuture(null);
                         }
                     }
 
@@ -207,12 +208,12 @@ public class TotpCommand implements SimpleCommand {
                 .thenCompose(user -> {
                     if (user == null) {
                         VelocityUtils.sendMessage(player, CachedComponents.IMP.player.login.notRegistered);
-                        return null;
+                        return CompletableFuture.completedFuture(null);
                     }
 
                     if (user.getTotpToken() == null || user.getTotpToken().isEmpty()) {
                         VelocityUtils.sendMessage(player, CachedComponents.IMP.player.totp.alreadyDisabled);
-                        return null;
+                        return CompletableFuture.completedFuture(null);
                     }
 
                     String totpToken;
@@ -221,7 +222,7 @@ public class TotpCommand implements SimpleCommand {
                         totpToken = EncryptionUtils.decrypt(user.getTotpToken(), plugin.getSecretKey());
                     } catch (Exception e) {
                         plugin.getLogger().error("Error during secret decryption", e);
-                        return null;
+                        return CompletableFuture.completedFuture(null);
                     }
 
                     if (TotpManager.RECOVERY_CODE_PATTERN.matcher(args[1]).matches()) {
@@ -235,7 +236,7 @@ public class TotpCommand implements SimpleCommand {
                                                 .thenAccept(v -> VelocityUtils.sendMessage(player, CachedComponents.IMP.player.totp.disabled));
                                     } else {
                                         VelocityUtils.sendMessage(player, CachedComponents.IMP.player.totp.wrong);
-                                        return null;
+                                        return CompletableFuture.completedFuture(null);
                                     }
                                 });
                     } else {
@@ -244,7 +245,7 @@ public class TotpCommand implements SimpleCommand {
                                     .thenAccept(v -> VelocityUtils.sendMessage(player, CachedComponents.IMP.player.totp.disabled));
                         } else {
                             VelocityUtils.sendMessage(player, CachedComponents.IMP.player.totp.wrong);
-                            return null;
+                            return CompletableFuture.completedFuture(null);
                         }
                     }
                 })

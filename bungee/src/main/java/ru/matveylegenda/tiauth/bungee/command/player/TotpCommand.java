@@ -7,6 +7,7 @@ import dev.samstevens.totp.secret.SecretGenerator;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import java.util.concurrent.CompletableFuture;
 import java.util.logging.Level;
 
 import net.md_5.bungee.api.CommandSender;
@@ -97,19 +98,19 @@ public class TotpCommand extends Command {
                 .thenCompose(user -> {
                     if (user == null) {
                         BungeeUtils.sendMessage(player, CachedMessages.IMP.player.login.notRegistered);
-                        return null;
+                        return CompletableFuture.completedFuture(null);
                     }
 
                     if (user.getTotpToken() != null && !user.getTotpToken().isEmpty()) {
                         BungeeUtils.sendMessage(player, CachedMessages.IMP.player.totp.alreadyEnabled);
-                        return null;
+                        return CompletableFuture.completedFuture(null);
                     }
 
                     if (MainConfig.IMP.auth.totp.needPassword) {
                         String password = args[1];
                         if (!authManager.getHash().verifyPassword(password, user.getPassword())) {
                             BungeeUtils.sendMessage(player, CachedMessages.IMP.player.checkPassword.wrongPassword);
-                            return null;
+                            return CompletableFuture.completedFuture(null);
                         }
                     }
 
@@ -205,12 +206,12 @@ public class TotpCommand extends Command {
                 .thenCompose(user -> {
                     if (user == null) {
                         BungeeUtils.sendMessage(player, CachedMessages.IMP.player.login.notRegistered);
-                        return null;
+                        return CompletableFuture.completedFuture(null);
                     }
 
                     if (user.getTotpToken() == null || user.getTotpToken().isEmpty()) {
                         BungeeUtils.sendMessage(player, CachedMessages.IMP.player.totp.alreadyDisabled);
-                        return null;
+                        return CompletableFuture.completedFuture(null);
                     }
 
                     String totpToken;
@@ -219,7 +220,7 @@ public class TotpCommand extends Command {
                         totpToken = EncryptionUtils.decrypt(user.getTotpToken(), plugin.getSecretKey());
                     } catch (Exception e) {
                         plugin.getLogger().log(Level.SEVERE, "Error during secret decryption", e);
-                        return null;
+                        return CompletableFuture.completedFuture(null);
                     }
 
                     if (TotpManager.RECOVERY_CODE_PATTERN.matcher(args[1]).matches()) {
@@ -233,7 +234,7 @@ public class TotpCommand extends Command {
                                                 .thenAccept(v -> BungeeUtils.sendMessage(player, CachedMessages.IMP.player.totp.disabled));
                                     } else {
                                         BungeeUtils.sendMessage(player, CachedMessages.IMP.player.totp.wrong);
-                                        return null;
+                                        return CompletableFuture.completedFuture(null);
                                     }
                                 });
                     } else {
@@ -242,7 +243,7 @@ public class TotpCommand extends Command {
                                     .thenAccept(v -> BungeeUtils.sendMessage(player, CachedMessages.IMP.player.totp.disabled));
                         } else {
                             BungeeUtils.sendMessage(player, CachedMessages.IMP.player.totp.wrong);
-                            return null;
+                            return CompletableFuture.completedFuture(null);
                         }
                     }
                 })
