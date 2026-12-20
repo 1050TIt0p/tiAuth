@@ -51,6 +51,7 @@ public final class TiAuth extends Plugin {
 
     @Override
     public void onLoad() {
+        logger = getLogger();
         File dataFolder = getDataFolder();
         if (!dataFolder.exists()) {
             dataFolder.mkdir();
@@ -63,7 +64,6 @@ public final class TiAuth extends Plugin {
 
     @Override
     public void onEnable() {
-        logger = getLogger();
         FloodgateSupport.initialize(getProxy().getPluginManager().getPlugin("floodgate") != null);
         File dataFolder = getDataFolder();
         if (!dataFolder.exists()) {
