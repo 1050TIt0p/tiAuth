@@ -141,7 +141,8 @@ public class TotpCommand extends Command {
                         hashedCodes[i] = TotpManager.RECOVERY_HASH.hashPassword(codes[i]);
                     }
 
-                    return database.getRecoveryCodeRepository().addCodes(hashedCodes, player.getName())
+                    return database.getRecoveryCodeRepository().removeCodesByUsername(player.getName())
+                            .thenCompose(v -> database.getRecoveryCodeRepository().addCodes(hashedCodes, player.getName()))
                             .thenAccept(result -> {
                                 String codesStr = String.join(", ", codes);
                                 String recoveryMsg = CachedMessages.IMP.player.totp.recovery.replace("{0}", codesStr);

@@ -141,7 +141,8 @@ public class TotpCommand implements SimpleCommand {
                         hashedCodes[i] = TotpManager.RECOVERY_HASH.hashPassword(codes[i]);
                     }
 
-                    return database.getRecoveryCodeRepository().addCodes(hashedCodes, player.getUsername())
+                    return database.getRecoveryCodeRepository().removeCodesByUsername(player.getUsername())
+                            .thenCompose(v -> database.getRecoveryCodeRepository().addCodes(hashedCodes, player.getUsername()))
                             .thenAccept(result -> {
                                 String codesStr = String.join(", ", codes);
 
