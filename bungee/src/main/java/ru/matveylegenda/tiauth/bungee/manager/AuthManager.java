@@ -113,6 +113,11 @@ public class AuthManager {
 
         playerLock.execute(name, () -> database.getAuthUserRepository().getUser(name)
                     .thenCompose(user -> {
+                        if (user == null) {
+                            BungeeUtils.sendMessage(player, CachedMessages.IMP.player.login.notRegistered);
+                            return CompletableFuture.completedFuture(null);
+                        }
+
                         if (!hash.verifyPassword(password, user.getPassword())) {
                             BungeeUtils.sendMessage(player, CachedMessages.IMP.player.checkPassword.wrongPassword);
                             return CompletableFuture.completedFuture(null);
@@ -202,6 +207,11 @@ public class AuthManager {
 
         playerLock.execute(name, () -> database.getAuthUserRepository().getUser(name)
                     .thenCompose(user -> {
+                        if (user == null) {
+                            BungeeUtils.sendMessage(player, CachedMessages.IMP.player.login.notRegistered);
+                            return CompletableFuture.completedFuture(null);
+                        }
+
                         if (!hash.verifyPassword(oldPassword, user.getPassword())) {
                             BungeeUtils.sendMessage(player, CachedMessages.IMP.player.checkPassword.wrongPassword);
                             return CompletableFuture.completedFuture(null);

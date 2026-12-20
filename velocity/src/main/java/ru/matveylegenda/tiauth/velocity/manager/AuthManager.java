@@ -109,6 +109,11 @@ public class AuthManager {
 
         playerLock.execute(name, () -> database.getAuthUserRepository().getUser(name)
                     .thenCompose(user -> {
+                        if (user == null) {
+                            player.sendMessage(CachedComponents.IMP.player.login.notRegistered);
+                            return CompletableFuture.completedFuture(null);
+                        }
+
                         if (!hash.verifyPassword(password, user.getPassword())) {
                             player.sendMessage(CachedComponents.IMP.player.checkPassword.wrongPassword);
                             return CompletableFuture.completedFuture(null);
@@ -197,6 +202,11 @@ public class AuthManager {
 
         playerLock.execute(name, () -> database.getAuthUserRepository().getUser(name)
                     .thenCompose(user -> {
+                        if (user == null) {
+                            player.sendMessage(CachedComponents.IMP.player.login.notRegistered);
+                            return CompletableFuture.completedFuture(null);
+                        }
+
                         if (!hash.verifyPassword(oldPassword, user.getPassword())) {
                             player.sendMessage(CachedComponents.IMP.player.checkPassword.wrongPassword);
                             return CompletableFuture.completedFuture(null);
