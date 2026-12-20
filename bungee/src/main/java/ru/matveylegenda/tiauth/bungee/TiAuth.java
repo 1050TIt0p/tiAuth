@@ -24,6 +24,7 @@ import ru.matveylegenda.tiauth.database.backup.DatabaseBackup;
 import ru.matveylegenda.tiauth.picolimbo.LibraryLoader;
 import ru.matveylegenda.tiauth.picolimbo.PicoLimboRunner;
 import ru.matveylegenda.tiauth.util.KeyLoader;
+import ru.matveylegenda.tiauth.util.FloodgateSupport;
 import ru.matveylegenda.tiauth.util.Utils;
 
 import java.io.File;
@@ -63,6 +64,7 @@ public final class TiAuth extends Plugin {
     @Override
     public void onEnable() {
         logger = getLogger();
+        FloodgateSupport.initialize(getProxy().getPluginManager().getPlugin("floodgate") != null);
         File dataFolder = getDataFolder();
         if (!dataFolder.exists()) {
             dataFolder.mkdir();

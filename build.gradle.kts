@@ -16,6 +16,7 @@ allprojects {
         maven("https://jitpack.io")
         maven("https://repo.alessiodp.com/releases/")
         maven("https://repo.papermc.io/repository/maven-public/")
+        maven("https://repo.opencollab.dev/main/")
     }
 }
 
@@ -30,6 +31,8 @@ subprojects {
         implementation("com.github.ben-manes.caffeine:caffeine:3.2.4")
         implementation("net.elytrium:serializer:1.1.1")
         implementation("dev.samstevens.totp:totp:1.7.1")
+
+        compileOnly("org.geysermc.floodgate:api:2.2.5-SNAPSHOT")
 
         compileOnly("net.kyori:adventure-api:5.2.0")
         compileOnly("net.kyori:adventure-text-minimessage:5.2.0")

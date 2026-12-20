@@ -1,6 +1,7 @@
 package ru.matveylegenda.tiauth.velocity.listener;
 
 import com.velocitypowered.api.event.EventTask;
+import com.velocitypowered.api.event.PostOrder;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
 import com.velocitypowered.api.event.connection.PreLoginEvent;
@@ -24,12 +25,14 @@ import ru.matveylegenda.tiauth.velocity.manager.TaskManager;
 import ru.matveylegenda.tiauth.velocity.manager.TotpManager;
 import ru.matveylegenda.tiauth.velocity.storage.CachedComponents;
 import ru.matveylegenda.tiauth.velocity.util.VelocityUtils;
+import ru.matveylegenda.tiauth.util.FloodgateSupport;
 
 import java.util.concurrent.CompletableFuture;
 import java.util.regex.Pattern;
 
 public class AuthListener {
 
+    private final TiAuth plugin;
     private final Database database;
     private final AuthManager authManager;
     private final TaskManager taskManager;
@@ -38,6 +41,7 @@ public class AuthListener {
     private final ProxyServer proxyServer;
 
     public AuthListener(TiAuth plugin) {
+        this.plugin = plugin;
         this.database = plugin.getDatabase();
         this.authManager = plugin.getAuthManager();
         this.taskManager = plugin.getTaskManager();
@@ -123,6 +127,9 @@ public class AuthListener {
     @Subscribe
     public void onGameProfile(GameProfileRequestEvent event) {
         GameProfile gameProfile = event.getGameProfile();
+        if (FloodgateSupport.isFloodgatePlayer(gameProfile.getId())) {
+            return;
+        }
         event.setGameProfile(gameProfile.withId(UuidUtils.generateOfflinePlayerUuid(event.getUsername())));
     }
 

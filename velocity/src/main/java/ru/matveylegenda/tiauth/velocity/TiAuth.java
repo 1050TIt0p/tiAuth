@@ -23,6 +23,7 @@ import ru.matveylegenda.tiauth.database.backup.DatabaseBackup;
 import ru.matveylegenda.tiauth.picolimbo.LibraryLoader;
 import ru.matveylegenda.tiauth.picolimbo.PicoLimboRunner;
 import ru.matveylegenda.tiauth.util.KeyLoader;
+import ru.matveylegenda.tiauth.util.FloodgateSupport;
 import ru.matveylegenda.tiauth.util.Utils;
 import ru.matveylegenda.tiauth.velocity.api.TiAuthAPI;
 import ru.matveylegenda.tiauth.velocity.command.admin.TiAuthCommand;
@@ -46,7 +47,10 @@ import java.nio.file.Path;
         name = "tiAuth",
         version = "1.5.2",
         authors = {"1050TI_top", "OverwriteMC"},
-        dependencies = {@Dependency(id = "packetevents", optional = true)}
+        dependencies = {
+                @Dependency(id = "packetevents", optional = true),
+                @Dependency(id = "floodgate", optional = true)
+        }
 )
 public final class TiAuth {
 
@@ -78,6 +82,7 @@ public final class TiAuth {
 
     @Subscribe
     public void onProxyInitialize(ProxyInitializeEvent event) {
+        FloodgateSupport.initialize(server.getPluginManager().getPlugin("floodgate").isPresent());
         MainConfig.IMP.reload();
         MessagesConfig.IMP.reload();
         initializeSecretKey(dataFolder.toFile());

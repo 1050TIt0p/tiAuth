@@ -19,6 +19,7 @@ import ru.matveylegenda.tiauth.cache.PremiumCache;
 import ru.matveylegenda.tiauth.cache.SessionCache;
 import ru.matveylegenda.tiauth.config.MainConfig;
 import ru.matveylegenda.tiauth.database.Database;
+import ru.matveylegenda.tiauth.util.FloodgateSupport;
 
 import java.lang.reflect.Field;
 import java.net.InetSocketAddress;
@@ -136,7 +137,7 @@ public class AuthListener implements Listener {
     public void onLogin(LoginEvent event) {
         PendingConnection connection = event.getConnection();
 
-        if (!connection.isOnlineMode()) {
+        if (!connection.isOnlineMode() || FloodgateSupport.isFloodgatePlayer(connection.getUniqueId())) {
             return;
         }
 
