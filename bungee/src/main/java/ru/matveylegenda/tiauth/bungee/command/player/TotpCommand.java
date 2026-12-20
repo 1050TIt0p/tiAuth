@@ -239,7 +239,8 @@ public class TotpCommand extends Command {
                                 });
                     } else {
                         if (TotpManager.TOTP_CODE_VERIFIER.isValidCode(totpToken, args[1])) {
-                            return database.getAuthUserRepository().updateTotpToken(player.getName(), "")
+                            return database.getRecoveryCodeRepository().removeCodesByUsername(player.getName())
+                                    .thenCompose(v -> database.getAuthUserRepository().updateTotpToken(player.getName(), ""))
                                     .thenAccept(v -> BungeeUtils.sendMessage(player, CachedMessages.IMP.player.totp.disabled));
                         } else {
                             BungeeUtils.sendMessage(player, CachedMessages.IMP.player.totp.wrong);

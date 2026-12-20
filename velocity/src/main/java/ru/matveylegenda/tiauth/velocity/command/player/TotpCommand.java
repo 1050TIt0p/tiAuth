@@ -241,7 +241,8 @@ public class TotpCommand implements SimpleCommand {
                                 });
                     } else {
                         if (TotpManager.TOTP_CODE_VERIFIER.isValidCode(totpToken, args[1])) {
-                            return database.getAuthUserRepository().updateTotpToken(player.getUsername(), "")
+                            return database.getRecoveryCodeRepository().removeCodesByUsername(player.getUsername())
+                                    .thenCompose(v -> database.getAuthUserRepository().updateTotpToken(player.getUsername(), ""))
                                     .thenAccept(v -> VelocityUtils.sendMessage(player, CachedComponents.IMP.player.totp.disabled));
                         } else {
                             VelocityUtils.sendMessage(player, CachedComponents.IMP.player.totp.wrong);
