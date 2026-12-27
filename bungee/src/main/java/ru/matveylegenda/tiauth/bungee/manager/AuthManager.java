@@ -282,10 +282,11 @@ public class AuthManager {
                     }
 
                     String sessionIP = SessionCache.getIP(name);
+                    String remoteIp = BungeeUtils.getIp(player);
 
-                    if (PremiumCache.isPremium(name) ||
-                            (sessionIP != null && sessionIP.equals(BungeeUtils.getIp(player)))) {
+                    if (PremiumCache.isPremium(name) || (sessionIP != null && sessionIP.equals(remoteIp))) {
                         AuthCache.setAuthenticated(name);
+                        database.getAuthUserRepository().updateLastLogin(name, remoteIp);
 
                         if (event != null) {
                             ServerInfo backend = getBackend(player).orElse(null);
@@ -464,8 +465,7 @@ public class AuthManager {
         String lowerName = name.toLowerCase(Locale.ROOT);
 
         AuthCache.setAuthenticated(name);
-        database.getAuthUserRepository().updateLastLogin(name);
-        database.getAuthUserRepository().updateLastIp(name, ip);
+        database.getAuthUserRepository().updateLastLogin(name, ip);
         SessionCache.addPlayer(name, ip);
         AuthCache.resetLoginAttempts(lowerName);
         taskManager.cancelTasks(player);

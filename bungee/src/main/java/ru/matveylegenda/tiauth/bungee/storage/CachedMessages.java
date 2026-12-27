@@ -23,6 +23,7 @@ public class CachedMessages {
     public static class Admin {
         public String usage;
         public Config config;
+        public Info info;
         public Unregister unregister;
         public ChangePassword changePassword;
         public ForceLogin forceLogin;
@@ -33,6 +34,11 @@ public class CachedMessages {
 
         public static class Config {
             public String reload;
+        }
+
+        public static class Info {
+            public String usage;
+            public String message;
         }
 
         public static class Unregister {
@@ -244,6 +250,10 @@ public class CachedMessages {
 
         admin.config = new Admin.Config();
         admin.config.reload = COLORIZER.colorize(getPrefixed(config.admin.config.reload, prefixRaw));
+
+        admin.info = new Admin.Info();
+        admin.info.usage = COLORIZER.colorize(getPrefixed(config.admin.info.usage, prefixRaw));
+        admin.info.message = COLORIZER.colorize(getPrefixed(config.admin.info.message, prefixRaw));
 
         admin.unregister = new Admin.Unregister();
         admin.unregister.usage = COLORIZER.colorize(getPrefixed(config.admin.unregister.usage, prefixRaw));

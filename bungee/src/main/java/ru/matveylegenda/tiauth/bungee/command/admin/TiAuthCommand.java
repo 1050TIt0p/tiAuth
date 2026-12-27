@@ -20,6 +20,7 @@ public class TiAuthCommand extends Command implements TabExecutor {
         super(name, null, aliases);
 
         register(new ReloadCommand(plugin), "reload");
+        register(new InfoCommand(plugin), "info");
         register(new UnregisterCommand(plugin), "unregister", "unreg");
         register(new ChangePasswordCommand(plugin), "changepassword", "changepass");
         register(new ForceLoginCommand(plugin), "forcelogin");

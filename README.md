@@ -31,6 +31,8 @@ Authorization plugin for BungeeCord and Velocity
 #### For administrators:
 - `/tiauth reload` - Reload config
   - Permission: `tiauth.admin.commands.reload`
+- `/tiauth info <player>` - Show account info
+  - Permission: `tiauth.admin.commands.info`
 - `/tiauth unregister <player>` - Delete player account
   - Permission: `tiauth.admin.commands.unregister`
 - `/tiauth changepassword <player> <password>` - Change player password

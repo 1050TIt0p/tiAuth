@@ -27,6 +27,7 @@ public class CachedComponents {
     public static class Admin {
         public Component usage;
         public Config config;
+        public Info info;
         public Unregister unregister;
         public ChangePassword changePassword;
         public ForceLogin forceLogin;
@@ -37,6 +38,11 @@ public class CachedComponents {
 
         public static class Config {
             public Component reload;
+        }
+
+        public static class Info {
+            public Component usage;
+            public Component message;
         }
 
         public static class Unregister {
@@ -248,6 +254,10 @@ public class CachedComponents {
 
         admin.config = new Admin.Config();
         admin.config.reload = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.admin.config.reload, prefixRaw)));
+
+        admin.info = new Admin.Info();
+        admin.info.usage = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.admin.info.usage, prefixRaw)));
+        admin.info.message = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.admin.info.message, prefixRaw)));
 
         admin.unregister = new Admin.Unregister();
         admin.unregister.usage = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.admin.unregister.usage, prefixRaw)));

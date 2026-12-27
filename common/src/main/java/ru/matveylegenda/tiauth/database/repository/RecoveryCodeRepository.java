@@ -93,6 +93,21 @@ public class RecoveryCodeRepository {
         return future;
     }
 
+    public CompletableFuture<Long> countByUsername(String username) {
+        CompletableFuture<Long> future = new CompletableFuture<>();
+        executor.submit(() -> {
+            try {
+                future.complete(recoveryCodeDao.queryBuilder()
+                        .where().eq("username", username.toLowerCase(Locale.ROOT))
+                        .countOf());
+            } catch (SQLException e) {
+                future.completeExceptionally(e);
+                Database.LOGGER.log(Level.WARNING, "Error during recovery code count query", e);
+            }
+        });
+        return future;
+    }
+
     public CompletableFuture<List<RecoveryCode>> getCodes() {
         CompletableFuture<List<RecoveryCode>> future = new CompletableFuture<>();
         executor.submit(() -> {

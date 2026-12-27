@@ -2,6 +2,7 @@ package ru.matveylegenda.tiauth.database.repository;
 
 import com.j256.ormlite.dao.Dao;
 import com.j256.ormlite.dao.DaoManager;
+import com.j256.ormlite.stmt.UpdateBuilder;
 import com.j256.ormlite.support.ConnectionSource;
 import com.j256.ormlite.table.TableUtils;
 import ru.matveylegenda.tiauth.database.Database;
@@ -177,13 +178,20 @@ public class AuthUserRepository {
     }
 
     public void updateLastLogin(String username) {
+        updateLastLogin(username, null);
+    }
+
+    public void updateLastLogin(String username, String ip) {
+        long lastLogin = System.currentTimeMillis();
         executor.submit(() -> {
             try {
-                AuthUser user = authUserDao.queryForId(username.toLowerCase(Locale.ROOT));
-                if (user != null) {
-                    user.setLastLogin(System.currentTimeMillis());
-                    authUserDao.update(user);
+                UpdateBuilder<AuthUser, String> update = authUserDao.updateBuilder();
+                update.updateColumnValue("lastLogin", lastLogin);
+                if (ip != null) {
+                    update.updateColumnValue("lastIp", ip);
                 }
+                update.where().eq("username", username.toLowerCase(Locale.ROOT));
+                update.update();
             } catch (SQLException e) {
                 Database.LOGGER.log(Level.WARNING, "Error during database query", e);
             }

@@ -285,6 +285,8 @@ public class AuthManager {
 
                     if (PremiumCache.isPremium(name) || (sessionIP != null && sessionIP.equals(remoteIp))) {
                         AuthCache.setAuthenticated(name);
+                        database.getAuthUserRepository().updateLastLogin(name, remoteIp);
+
                         if (event != null) {
                             Optional<RegisteredServer> backend = getBackend(player);
                             setInitialServer(player, event, future, backend, CachedComponents.IMP.player.kick.backendServerUnavailable);
@@ -423,8 +425,7 @@ public class AuthManager {
         String lowerName = name.toLowerCase(Locale.ROOT);
 
         AuthCache.setAuthenticated(name);
-        database.getAuthUserRepository().updateLastLogin(name);
-        database.getAuthUserRepository().updateLastIp(name, ip);
+        database.getAuthUserRepository().updateLastLogin(name, ip);
         SessionCache.addPlayer(name, ip);
         AuthCache.resetLoginAttempts(lowerName);
         taskManager.cancelTasks(player);
