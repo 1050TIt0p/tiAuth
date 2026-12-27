@@ -28,7 +28,6 @@ import ru.matveylegenda.tiauth.velocity.util.VelocityUtils;
 import ru.matveylegenda.tiauth.util.FloodgateSupport;
 
 import java.util.concurrent.CompletableFuture;
-import java.util.regex.Pattern;
 
 public class AuthListener {
 
@@ -37,7 +36,6 @@ public class AuthListener {
     private final AuthManager authManager;
     private final TaskManager taskManager;
     private final TotpManager totpManager;
-    private final Pattern nickPattern;
     private final ProxyServer proxyServer;
 
     public AuthListener(TiAuth plugin) {
@@ -46,7 +44,6 @@ public class AuthListener {
         this.authManager = plugin.getAuthManager();
         this.taskManager = plugin.getTaskManager();
         this.totpManager = plugin.getTotpManager();
-        this.nickPattern = Pattern.compile(MainConfig.IMP.nickPattern);
         this.proxyServer = plugin.getServer();
     }
 
@@ -55,7 +52,7 @@ public class AuthListener {
         String username = event.getUsername();
         String ip = event.getConnection().getRemoteAddress().getAddress().getHostAddress();
 
-        if (!nickPattern.matcher(username).matches()) {
+        if (!MainConfig.IMP.isValidNick(username)) {
             event.setResult(PreLoginEvent.PreLoginComponentResult.denied(CachedComponents.IMP.player.kick.invalidNickPattern));
             return null;
         }

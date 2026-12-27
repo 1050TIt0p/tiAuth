@@ -15,13 +15,19 @@ public class MessagesConfig extends YamlSerializable {
             .build();
 
     @Transient
-    public static final MessagesConfig IMP = new MessagesConfig(getMessageConfigPath());
+    public static volatile MessagesConfig IMP = new MessagesConfig(getMessageConfigPath());
 
     public MessagesConfig(Path path) {
         super(path, CONFIG);
         this.admin = new Admin();
         this.player = new Player();
         loadLang(MainConfig.IMP.lang);
+    }
+
+    public static void reloadMessages() {
+        MessagesConfig messages = new MessagesConfig(getMessageConfigPath());
+        messages.reload();
+        IMP = messages;
     }
 
     private static Path getMessageConfigPath() {

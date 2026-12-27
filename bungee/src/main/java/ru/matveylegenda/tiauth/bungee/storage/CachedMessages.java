@@ -6,7 +6,7 @@ import static ru.matveylegenda.tiauth.util.Utils.COLORIZER;
 
 public class CachedMessages {
 
-    public static CachedMessages IMP = new CachedMessages(MessagesConfig.IMP);
+    public static volatile CachedMessages IMP = new CachedMessages(MessagesConfig.IMP);
 
     public CachedMessages(MessagesConfig messagesConfig) {
         load(messagesConfig);

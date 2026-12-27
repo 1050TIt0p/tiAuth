@@ -1,5 +1,6 @@
 package ru.matveylegenda.tiauth.config;
 
+import net.elytrium.serializer.LoadResult;
 import net.elytrium.serializer.SerializerConfig;
 import net.elytrium.serializer.annotations.Comment;
 import net.elytrium.serializer.annotations.CommentValue;
@@ -16,6 +17,7 @@ import java.nio.file.Paths;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 public class MainConfig extends YamlSerializable {
 
@@ -35,6 +37,17 @@ public class MainConfig extends YamlSerializable {
         this.bossBar = new BossBar();
         this.title = new Title();
         this.actionBar = new ActionBar();
+    }
+
+    @Override
+    public LoadResult reload() {
+        LoadResult result = super.reload();
+        compiledNickPattern = Pattern.compile(nickPattern);
+        return result;
+    }
+
+    public boolean isValidNick(String name) {
+        return compiledNickPattern.matcher(name).matches();
     }
 
     @Comment({
@@ -404,6 +417,10 @@ public class MainConfig extends YamlSerializable {
             @CommentValue("Регулярное выражение для ника")
     })
     public String nickPattern = "^[a-zA-Z0-9_]{3,16}$";
+
+    @Transient
+    private volatile Pattern compiledNickPattern = Pattern.compile(nickPattern);
+
     @Comment({
             @CommentValue("Максимальное количество одновременно играющих аккаунтов с одного IP")
     })

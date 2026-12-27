@@ -26,6 +26,12 @@ public class SessionCache {
         return sessions.getIfPresent(name.toLowerCase(Locale.ROOT));
     }
 
+    public void updateLifetime() {
+        sessions.cleanUp();
+        sessions.policy().expireAfterWrite().orElseThrow()
+                .setExpiresAfter(MainConfig.IMP.auth.sessionLifetimeMinutes, TimeUnit.MINUTES);
+    }
+
     public void clear() {
         sessions.invalidateAll();
     }

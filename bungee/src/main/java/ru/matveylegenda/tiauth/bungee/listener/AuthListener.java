@@ -27,7 +27,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.logging.Level;
-import java.util.regex.Pattern;
 
 public class AuthListener implements Listener {
     private static Field UNIQUE_ID_FIELD;
@@ -51,21 +50,19 @@ public class AuthListener implements Listener {
     private final Database database;
     private final AuthManager authManager;
     private final TaskManager taskManager;
-    private final Pattern nickPattern;
 
     public AuthListener(TiAuth plugin) {
         this.plugin = plugin;
         this.database = plugin.getDatabase();
         this.authManager = plugin.getAuthManager();
         this.taskManager = plugin.getTaskManager();
-        this.nickPattern = Pattern.compile(MainConfig.IMP.nickPattern);
     }
 
     @EventHandler
     public void onPreLogin(PreLoginEvent event) {
         PendingConnection connection = event.getConnection();
 
-        if (!nickPattern.matcher(connection.getName()).matches()) {
+        if (!MainConfig.IMP.isValidNick(connection.getName())) {
             event.setReason(TextComponent.fromLegacy(CachedMessages.IMP.player.kick.invalidNickPattern));
             event.setCancelled(true);
             return;

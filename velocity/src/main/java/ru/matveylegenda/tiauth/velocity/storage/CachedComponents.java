@@ -10,7 +10,7 @@ public class CachedComponents {
 
     private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.legacySection();
 
-    public static CachedComponents IMP = new CachedComponents(MessagesConfig.IMP);
+    public static volatile CachedComponents IMP = new CachedComponents(MessagesConfig.IMP);
 
     public CachedComponents(MessagesConfig messagesConfig) {
         load(messagesConfig);
