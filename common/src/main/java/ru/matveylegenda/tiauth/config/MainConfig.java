@@ -150,7 +150,7 @@ public class MainConfig extends YamlSerializable {
         @NewLine
         @Comment({
                 @CommentValue("Настройки автоматического создания бекапов базы данных"),
-                @CommentValue("Бекапы сохраняются в plugins/tiAuth/backups")
+                @CommentValue("Автоматические бекапы сохраняются в plugins/tiAuth/backups/auto")
         })
         public Backup backup = new Backup();
 
@@ -172,6 +172,12 @@ public class MainConfig extends YamlSerializable {
                     at = Comment.At.SAME_LINE
             )
             public int compressionLevel = 0;
+
+            @Comment({
+                    @CommentValue("Сколько автоматических бекапов хранить (0 отключает очистку)"),
+                    @CommentValue("После создания нового бекапа удаляются самые старые файлы .backup из backups/auto по времени последнего изменения")
+            })
+            public int maxBackup = 0;
         }
 
         @NewLine

@@ -326,7 +326,7 @@ public class MessagesConfig extends YamlSerializable {
                 admin.forcePremium.usage = "{prefix} &fИспользование: &#8833EC/tiauth forcepremium <ник>";
                 admin.forcePremium.enabled = "{prefix} &fВы успешно включили премиум-режим для игрока &#8833EC{player}";
                 admin.forcePremium.disabled = "{prefix} &fВы успешно выключили премиум-режим для игрока &#8833EC{player}";
-                admin.backup.usage = "{prefix} &fИспользование: &#8833EC/tiauth backup create [название] [сжатие 0-9] &fили &#8833EC/tiauth backup restore <название>";
+                admin.backup.usage = "{prefix} &fИспользование: &#8833EC/tiauth backup create [название] [сжатие 0-9] &fили &#8833EC/tiauth backup restore <название|auto/название>";
                 admin.backup.invalidFileName = "{prefix} &fНедопустимое название бэкапа";
                 admin.backup.invalidCompression = "{prefix} &fСтепень сжатия должна быть числом от &#8833EC0 &fдо &#8833EC9";
                 admin.backup.alreadyExists = "{prefix} &fБэкап &#8833EC{backup} &fуже существует";
@@ -450,7 +450,7 @@ public class MessagesConfig extends YamlSerializable {
                 admin.forcePremium.usage = "{prefix} &fUsage: &#8833EC/tiauth forcepremium <player>";
                 admin.forcePremium.enabled = "{prefix} &fYou have successfully enabled premium mode for player &#8833EC{player}";
                 admin.forcePremium.disabled = "{prefix} &fYou have successfully disabled premium mode for player &#8833EC{player}";
-                admin.backup.usage = "{prefix} &fUsage: &#8833EC/tiauth backup create [name] [compression 0-9] &for &#8833EC/tiauth backup restore <name>";
+                admin.backup.usage = "{prefix} &fUsage: &#8833EC/tiauth backup create [name] [compression 0-9] &for &#8833EC/tiauth backup restore <name|auto/name>";
                 admin.backup.invalidFileName = "{prefix} &fInvalid backup name";
                 admin.backup.invalidCompression = "{prefix} &fCompression level must be a number between &#8833EC0 &fand &#8833EC9";
                 admin.backup.alreadyExists = "{prefix} &fBackup &#8833EC{backup} &falready exists";

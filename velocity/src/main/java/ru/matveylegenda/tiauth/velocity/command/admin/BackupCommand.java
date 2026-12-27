@@ -9,9 +9,11 @@ import ru.matveylegenda.tiauth.velocity.util.VelocityUtils;
 
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -20,6 +22,7 @@ import java.util.stream.Stream;
 
 public class BackupCommand implements AdminSubcommand {
     private static final String FILE_EXTENSION = ".backup";
+    private static final String AUTO_PREFIX = "auto/";
     private static final Pattern NAME_PATTERN = Pattern.compile("^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$");
     private static final DateTimeFormatter DEFAULT_NAME_FORMAT = DateTimeFormatter.ofPattern(
             "HH-mm-ss_dd-MM-yyyy"
@@ -139,13 +142,15 @@ public class BackupCommand implements AdminSubcommand {
         }
 
         String name = normalizeName(args[1]);
-        if (!isValidName(name)) {
+        boolean automatic = name.startsWith(AUTO_PREFIX);
+        if (!isValidName(automatic ? name.substring(AUTO_PREFIX.length()) : name)) {
             VelocityUtils.sendMessage(sender, CachedComponents.IMP.admin.backup.invalidFileName);
             return;
         }
 
         Path backupFile = getBackupFile(name);
-        if (!Files.isRegularFile(backupFile)) {
+        if ((automatic && !Files.isDirectory(backupFile.getParent(), LinkOption.NOFOLLOW_LINKS))
+                || !Files.isRegularFile(backupFile, LinkOption.NOFOLLOW_LINKS)) {
             sendWithName(sender, CachedComponents.IMP.admin.backup.notFound, name);
             return;
         }
@@ -182,22 +187,29 @@ public class BackupCommand implements AdminSubcommand {
     }
 
     private List<String> getBackupNames(String input) {
-        if (!Files.isDirectory(backupDirectory)) {
-            return List.of();
+        String prefix = input.toLowerCase(Locale.ROOT);
+        List<String> names = new ArrayList<>();
+        addBackupNames(names, backupDirectory, "", prefix);
+        addBackupNames(names, backupDirectory.resolve("auto"), AUTO_PREFIX, prefix);
+        names.sort(String::compareTo);
+        return names;
+    }
+
+    private void addBackupNames(List<String> names, Path directory, String folder, String prefix) {
+        if (!Files.isDirectory(directory, LinkOption.NOFOLLOW_LINKS)) {
+            return;
         }
 
-        String prefix = input.toLowerCase(Locale.ROOT);
-        try (Stream<Path> files = Files.list(backupDirectory)) {
-            return files
-                    .filter(Files::isRegularFile)
+        try (Stream<Path> files = Files.list(directory)) {
+            files.filter(path -> Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS))
                     .map(path -> path.getFileName().toString())
                     .filter(name -> name.endsWith(FILE_EXTENSION))
-                    .map(name -> name.substring(0, name.length() - FILE_EXTENSION.length()))
+                    .map(this::normalizeName)
+                    .filter(this::isValidName)
+                    .map(name -> folder + name)
                     .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(prefix))
-                    .sorted()
-                    .toList();
-        } catch (IOException exception) {
-            return List.of();
+                    .forEach(names::add);
+        } catch (IOException ignored) {
         }
     }
 

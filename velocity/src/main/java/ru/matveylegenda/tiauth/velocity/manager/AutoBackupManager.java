@@ -12,7 +12,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 public final class AutoBackupManager {
     private static final DateTimeFormatter NAME_FORMAT = DateTimeFormatter.ofPattern(
-            "'auto_'HH-mm-ss_dd-MM-yyyy'.backup'"
+            "HH-mm-ss_dd-MM-yyyy'.backup'"
     );
 
     private final TiAuth plugin;
@@ -67,10 +67,11 @@ public final class AutoBackupManager {
         MainConfig.Database.Backup settings = MainConfig.IMP.database.backup;
         Path backupFile = plugin.getDataFolder()
                 .resolve("backups")
+                .resolve("auto")
                 .resolve(LocalDateTime.now().format(NAME_FORMAT));
 
         try {
-            plugin.getDatabaseBackup().createBackup(backupFile.toFile(), settings.compressionLevel)
+            plugin.getDatabaseBackup().createBackup(backupFile.toFile(), settings.compressionLevel, settings.maxBackup)
                     .whenComplete((success, throwable) -> {
                         backupInProgress.set(false);
                         if (throwable != null || !Boolean.TRUE.equals(success)) {

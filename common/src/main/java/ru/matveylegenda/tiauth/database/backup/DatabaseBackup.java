@@ -64,6 +64,10 @@ public final class DatabaseBackup {
     }
 
     public CompletableFuture<Boolean> createBackup(File outputFile, int compressionLevel) {
+        return createBackup(outputFile, compressionLevel, 0);
+    }
+
+    public CompletableFuture<Boolean> createBackup(File outputFile, int compressionLevel, int maxAutoBackups) {
         Objects.requireNonNull(outputFile, "outputFile");
         if (compressionLevel < Deflater.NO_COMPRESSION || compressionLevel > Deflater.BEST_COMPRESSION) {
             throw new IllegalArgumentException("Compression level must be between 0 and 9");
@@ -86,6 +90,7 @@ public final class DatabaseBackup {
                     ))
                     .thenApplyAsync(data -> {
                         storage.write(outputFile.toPath(), data, compressionLevel);
+                        storage.cleanupAutoBackups(outputFile.toPath(), maxAutoBackups);
                         return true;
                     })
                     .exceptionally(throwable -> fail("Error during database backup creation", throwable))
