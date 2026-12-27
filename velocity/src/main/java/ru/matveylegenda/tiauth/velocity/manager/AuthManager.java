@@ -236,18 +236,17 @@ public class AuthManager {
         player.disconnect(CachedComponents.IMP.player.logout.success);
     }
 
-    public void togglePremium(Player player) {
+    public void setPremium(Player player, boolean enabled) {
         String name = player.getUsername();
-        boolean isPremium = PremiumCache.isPremium(name);
 
-        playerLock.execute(name, () -> database.getAuthUserRepository().setPremium(name, !isPremium)
+        playerLock.execute(name, () -> database.getAuthUserRepository().setPremium(name, enabled)
                     .thenAccept(result -> {
-                        if (isPremium) {
-                            PremiumCache.removePremium(name);
-                            player.sendMessage(CachedComponents.IMP.player.premium.disabled);
-                        } else {
+                        if (enabled) {
                             PremiumCache.addPremium(name);
                             player.sendMessage(CachedComponents.IMP.player.premium.enabled);
+                        } else {
+                            PremiumCache.removePremium(name);
+                            player.sendMessage(CachedComponents.IMP.player.premium.disabled);
                         }
                     })
                     .whenComplete((result, throwable) -> {

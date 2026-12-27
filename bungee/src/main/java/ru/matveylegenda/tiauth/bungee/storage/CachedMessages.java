@@ -164,6 +164,10 @@ public class CachedMessages {
         }
 
         public static class Premium {
+            public String usage;
+            public String confirmation;
+            public String confirmButton;
+            public String alreadyEnabled;
             public String enabled;
             public String disabled;
         }
@@ -332,6 +336,10 @@ public class CachedMessages {
         player.logout.success = COLORIZER.colorize(getPrefixed(config.player.logout.success, prefixRaw));
 
         player.premium = new Player.Premium();
+        player.premium.usage = COLORIZER.colorize(getPrefixed(config.player.premium.usage, prefixRaw));
+        player.premium.confirmation = COLORIZER.colorize(getPrefixed(config.player.premium.confirmation, prefixRaw));
+        player.premium.confirmButton = COLORIZER.colorize(getPrefixed(config.player.premium.confirmButton, prefixRaw));
+        player.premium.alreadyEnabled = COLORIZER.colorize(getPrefixed(config.player.premium.alreadyEnabled, prefixRaw));
         player.premium.enabled = COLORIZER.colorize(getPrefixed(config.player.premium.enabled, prefixRaw));
         player.premium.disabled = COLORIZER.colorize(getPrefixed(config.player.premium.disabled, prefixRaw));
 

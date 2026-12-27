@@ -168,6 +168,10 @@ public class CachedComponents {
         }
 
         public static class Premium {
+            public Component usage;
+            public Component confirmation;
+            public Component confirmButton;
+            public Component alreadyEnabled;
             public Component enabled;
             public Component disabled;
         }
@@ -336,6 +340,10 @@ public class CachedComponents {
         player.logout.success = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.player.logout.success, prefixRaw)));
 
         player.premium = new Player.Premium();
+        player.premium.usage = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.player.premium.usage, prefixRaw)));
+        player.premium.confirmation = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.player.premium.confirmation, prefixRaw)));
+        player.premium.confirmButton = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.player.premium.confirmButton, prefixRaw)));
+        player.premium.alreadyEnabled = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.player.premium.alreadyEnabled, prefixRaw)));
         player.premium.enabled = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.player.premium.enabled, prefixRaw)));
         player.premium.disabled = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.player.premium.disabled, prefixRaw)));
 

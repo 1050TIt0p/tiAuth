@@ -212,6 +212,10 @@ public class MessagesConfig extends YamlSerializable {
 
         @NewLine
         public static class Premium {
+            public String usage;
+            public String confirmation;
+            public String confirmButton;
+            public String alreadyEnabled;
             public String enabled;
             public String disabled;
         }
@@ -377,8 +381,12 @@ public class MessagesConfig extends YamlSerializable {
                 player.totp.recovery = "{prefix} &fВаши коды восстановления &7(нажмите чтобы скопировать)&f: &6{0}";
                 player.totp.needPassword = "{prefix} &fДля включения 2FA требуется ввести пароль от аккаунта";
                 player.totp.prompt = "{prefix} &fПожалуйста, введите 2FA ключ используя &#8833EC/2fa <код>";
-                player.premium.enabled = "{prefix} &fПремиум режим &#8833ECвключен\n&fЕсли у вас нет лицензии Minecraft, выключите режим прописав /premium, иначе вы не сможете войти на сервер";
-                player.premium.disabled = "{prefix} &fПремиум режим &#8833ECвыключен";
+                player.premium.usage = "{prefix} &fИспользование: &#8833EC/premium [confirm]";
+                player.premium.confirmation = "{prefix} &fВключить премиум-режим?\n&cБез лицензии Minecraft вы не сможете снова войти под этим ником.\n&fДля подтверждения введите &#8833EC/premium confirm &fили нажмите кнопку ниже.";
+                player.premium.confirmButton = "&#8833EC[Подтвердить]";
+                player.premium.alreadyEnabled = "{prefix} &fПремиум-режим уже включён";
+                player.premium.enabled = "{prefix} &fПремиум-режим &#8833ECвключён";
+                player.premium.disabled = "{prefix} &fПремиум-режим &#8833ECвыключен";
                 player.kick.timeout = "{prefix} &fВы не успели авторизоваться";
                 player.kick.realname = "{prefix} &fПравильный ник: &#8833EC{realname}\n&fВаш ник: &#8833EC{name}";
                 player.kick.tooManyAttempts = "{prefix} &fВы превысили количество попыток для ввода пароля";
@@ -501,7 +509,11 @@ public class MessagesConfig extends YamlSerializable {
                 player.totp.recovery = "{prefix} &fYour recovery codes &7(click to copy)&f: &6{0}";
                 player.totp.needPassword = "{prefix} &fYou need to enter your password to enable 2FA";
                 player.totp.prompt = "{prefix} &fPlease enter your 2FA key using &#8833EC/2fa <code>";
-                player.premium.enabled = "{prefix} &fPremium mode &#8833ECenabled\n&fIf you don't have a Minecraft license, disable it using /premium, otherwise you won't be able to join the server";
+                player.premium.usage = "{prefix} &fUsage: &#8833EC/premium [confirm]";
+                player.premium.confirmation = "{prefix} &fEnable premium mode?\n&cWithout a Minecraft license, you won't be able to rejoin with this username.\n&fType &#8833EC/premium confirm &for click the button below.";
+                player.premium.confirmButton = "&#8833EC[Enable premium mode]";
+                player.premium.alreadyEnabled = "{prefix} &fPremium mode is already enabled";
+                player.premium.enabled = "{prefix} &fPremium mode &#8833ECenabled";
                 player.premium.disabled = "{prefix} &fPremium mode &#8833ECdisabled";
                 player.kick.timeout = "{prefix} &fYou did not authenticate in time";
                 player.kick.realname = "{prefix} &fCorrect nickname: &#8833EC{realname}\n&fYour nickname: &#8833EC{name}";

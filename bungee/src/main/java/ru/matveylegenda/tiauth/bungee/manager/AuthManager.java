@@ -240,18 +240,17 @@ public class AuthManager {
         player.disconnect(TextComponent.fromLegacy(CachedMessages.IMP.player.logout.success));
     }
 
-    public void togglePremium(ProxiedPlayer player) {
+    public void setPremium(ProxiedPlayer player, boolean enabled) {
         String name = player.getName();
-        boolean isPremium = PremiumCache.isPremium(name);
 
-        playerLock.execute(name, () -> database.getAuthUserRepository().setPremium(name, !isPremium)
+        playerLock.execute(name, () -> database.getAuthUserRepository().setPremium(name, enabled)
                     .thenAccept(result -> {
-                        if (isPremium) {
-                            PremiumCache.removePremium(name);
-                            BungeeUtils.sendMessage(player, CachedMessages.IMP.player.premium.disabled);
-                        } else {
+                        if (enabled) {
                             PremiumCache.addPremium(name);
                             BungeeUtils.sendMessage(player, CachedMessages.IMP.player.premium.enabled);
+                        } else {
+                            PremiumCache.removePremium(name);
+                            BungeeUtils.sendMessage(player, CachedMessages.IMP.player.premium.disabled);
                         }
                     })
                     .whenComplete((result, throwable) -> {
