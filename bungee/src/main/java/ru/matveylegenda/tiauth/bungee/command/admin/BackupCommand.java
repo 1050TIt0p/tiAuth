@@ -156,11 +156,18 @@ public class BackupCommand implements AdminSubcommand {
 
         sendWithName(sender, CachedMessages.IMP.admin.backup.restoring, name);
         try {
-            databaseBackup.restoreBackup(backupFile.toFile())
-                    .whenComplete((success, throwable) -> {
+            databaseBackup.restoreBackupWithResult(backupFile.toFile())
+                    .whenComplete((result, throwable) -> {
                         operationInProgress.set(false);
-                        if (throwable != null || !Boolean.TRUE.equals(success)) {
+                        if (throwable != null || !result.restored()) {
                             BungeeUtils.sendMessage(sender, CachedMessages.IMP.admin.backup.restoreError);
+                            return;
+                        }
+
+                        if (!result.skippedAddons().isEmpty()) {
+                            BungeeUtils.sendMessage(sender, CachedMessages.IMP.admin.backup.restorePartial
+                                    .replace("{backup}", name)
+                                    .replace("{addons}", String.join(", ", result.skippedAddons())));
                             return;
                         }
 

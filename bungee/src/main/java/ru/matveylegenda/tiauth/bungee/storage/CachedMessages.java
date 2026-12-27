@@ -81,6 +81,7 @@ public class CachedMessages {
             public String createError;
             public String restoring;
             public String restoreSuccess;
+            public String restorePartial;
             public String restoreError;
         }
     }
@@ -284,6 +285,7 @@ public class CachedMessages {
         admin.backup.createError = COLORIZER.colorize(getPrefixed(config.admin.backup.createError, prefixRaw));
         admin.backup.restoring = COLORIZER.colorize(getPrefixed(config.admin.backup.restoring, prefixRaw));
         admin.backup.restoreSuccess = COLORIZER.colorize(getPrefixed(config.admin.backup.restoreSuccess, prefixRaw));
+        admin.backup.restorePartial = COLORIZER.colorize(getPrefixed(config.admin.backup.restorePartial, prefixRaw));
         admin.backup.restoreError = COLORIZER.colorize(getPrefixed(config.admin.backup.restoreError, prefixRaw));
 
         player = new Player();

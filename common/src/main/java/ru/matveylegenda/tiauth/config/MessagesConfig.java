@@ -111,6 +111,7 @@ public class MessagesConfig extends YamlSerializable {
             public String createError;
             public String restoring;
             public String restoreSuccess;
+            public String restorePartial;
             public String restoreError;
         }
     }
@@ -306,6 +307,7 @@ public class MessagesConfig extends YamlSerializable {
                 admin.backup.createError = "{prefix} &fПроизошла ошибка при создании бэкапа";
                 admin.backup.restoring = "{prefix} &fВосстановление бэкапа &#8833EC{backup}&f...";
                 admin.backup.restoreSuccess = "{prefix} &fБэкап &#8833EC{backup} &fуспешно восстановлен";
+                admin.backup.restorePartial = "{prefix} &fБэкап &#8833EC{backup} &eвосстановлен частично. &fПропущены данные отсутствующих аддонов: &#8833EC{addons}";
                 admin.backup.restoreError = "{prefix} &fПроизошла ошибка при восстановлении бэкапа";
                 admin.migrate.usage = "{prefix} &fИспользование: &#8833EC/tiauth migrate <sourceplugin> <sourcedatabase> [file] [user] [password] [host] [port] [name]";
                 admin.migrate.error = "{prefix} &fПроизошла ошибка при миграции базы данных";
@@ -416,6 +418,7 @@ public class MessagesConfig extends YamlSerializable {
                 admin.backup.createError = "{prefix} &fAn error occurred while creating the backup";
                 admin.backup.restoring = "{prefix} &fRestoring backup &#8833EC{backup}&f...";
                 admin.backup.restoreSuccess = "{prefix} &fBackup &#8833EC{backup} &fhas been successfully restored";
+                admin.backup.restorePartial = "{prefix} &fBackup &#8833EC{backup} &ewas partially restored. &fSkipped data for missing addons: &#8833EC{addons}";
                 admin.backup.restoreError = "{prefix} &fAn error occurred while restoring the backup";
                 admin.migrate.usage = "{prefix} &fUsage: &#8833EC/tiauth migrate <sourceplugin> <sourcedatabase> [file] [user] [password] [host] [port] [name]";
                 admin.migrate.error = "{prefix} &fAn error occurred during database migration";

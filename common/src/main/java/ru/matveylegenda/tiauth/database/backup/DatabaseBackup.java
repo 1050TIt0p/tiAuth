@@ -9,6 +9,7 @@ import ru.matveylegenda.tiauth.database.model.AuthUser;
 import ru.matveylegenda.tiauth.database.model.RecoveryCode;
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -24,6 +25,10 @@ import java.util.zip.Deflater;
 
 public final class DatabaseBackup {
     public static final Logger LOGGER = Logger.getLogger("tiAuth-DatabaseBackup");
+
+    public record RestoreResult(boolean restored, List<String> skippedAddons) {
+        private static final RestoreResult FAILED = new RestoreResult(false, List.of());
+    }
 
     private final Database database;
     private final BackupStorage storage = new BackupStorage();
@@ -92,16 +97,22 @@ public final class DatabaseBackup {
     }
 
     public CompletableFuture<Boolean> restoreBackup(File backupFile) {
+        return restoreBackupWithResult(backupFile).thenApply(RestoreResult::restored);
+    }
+
+    public CompletableFuture<RestoreResult> restoreBackupWithResult(File backupFile) {
         Objects.requireNonNull(backupFile, "backupFile");
         if (!operationInProgress.compareAndSet(false, true)) {
-            return CompletableFuture.completedFuture(false);
+            return CompletableFuture.completedFuture(RestoreResult.FAILED);
         }
 
         try {
             return CompletableFuture.supplyAsync(() -> storage.read(backupFile.toPath()))
                     .thenCompose(this::restoreData)
-                    .thenApply(unused -> true)
-                    .exceptionally(throwable -> fail("Error during database backup restore", throwable))
+                    .exceptionally(throwable -> {
+                        LOGGER.log(Level.WARNING, "Error during database backup restore", throwable);
+                        return RestoreResult.FAILED;
+                    })
                     .whenComplete((success, throwable) -> operationInProgress.set(false));
         } catch (RuntimeException exception) {
             operationInProgress.set(false);
@@ -109,7 +120,7 @@ public final class DatabaseBackup {
         }
     }
 
-    private CompletableFuture<Void> restoreData(BackupData data) {
+    private CompletableFuture<RestoreResult> restoreData(BackupData data) {
         return database.restoreData(data.users(), data.recoveryCodes())
                 .thenRun(this::clearCaches)
                 .thenCompose(ignored -> restoreAddonData(data.addons()));
@@ -130,12 +141,14 @@ public final class DatabaseBackup {
                 });
     }
 
-    private CompletableFuture<Void> restoreAddonData(Map<String, JsonElement> data) {
+    private CompletableFuture<RestoreResult> restoreAddonData(Map<String, JsonElement> data) {
         CompletableFuture<Void> restoreChain = CompletableFuture.completedFuture(null);
+        List<String> skippedAddons = new ArrayList<>();
 
         for (Map.Entry<String, JsonElement> entry : data.entrySet()) {
             AddonHandler<?> addon = addons.get(entry.getKey());
             if (addon == null) {
+                skippedAddons.add(entry.getKey());
                 LOGGER.warning("Skipping backup data for unloaded addon: " + entry.getKey());
                 continue;
             }
@@ -143,7 +156,7 @@ public final class DatabaseBackup {
             restoreChain = restoreChain.thenCompose(ignored -> addon.restoreData(entry.getValue()));
         }
 
-        return restoreChain;
+        return restoreChain.thenApply(ignored -> new RestoreResult(true, List.copyOf(skippedAddons)));
     }
 
     private void clearCaches() {

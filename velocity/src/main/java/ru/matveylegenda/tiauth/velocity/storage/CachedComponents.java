@@ -85,6 +85,7 @@ public class CachedComponents {
             public Component createError;
             public Component restoring;
             public Component restoreSuccess;
+            public Component restorePartial;
             public Component restoreError;
         }
     }
@@ -288,6 +289,7 @@ public class CachedComponents {
         admin.backup.createError = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.admin.backup.createError, prefixRaw)));
         admin.backup.restoring = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.admin.backup.restoring, prefixRaw)));
         admin.backup.restoreSuccess = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.admin.backup.restoreSuccess, prefixRaw)));
+        admin.backup.restorePartial = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.admin.backup.restorePartial, prefixRaw)));
         admin.backup.restoreError = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.admin.backup.restoreError, prefixRaw)));
 
         player = new Player();
