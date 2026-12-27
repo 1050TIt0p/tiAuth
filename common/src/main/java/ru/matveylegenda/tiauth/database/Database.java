@@ -2,15 +2,21 @@ package ru.matveylegenda.tiauth.database;
 
 import com.j256.ormlite.jdbc.DataSourceConnectionSource;
 import com.j256.ormlite.jdbc.JdbcConnectionSource;
+import com.j256.ormlite.misc.TransactionManager;
 import com.j256.ormlite.support.ConnectionSource;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import lombok.Getter;
+import ru.matveylegenda.tiauth.database.model.AuthUser;
+import ru.matveylegenda.tiauth.database.model.RecoveryCode;
 import ru.matveylegenda.tiauth.database.repository.AuthUserRepository;
 import ru.matveylegenda.tiauth.database.repository.RecoveryCodeRepository;
 
 import java.io.File;
 import java.sql.SQLException;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.logging.Level;
@@ -111,6 +117,20 @@ public class Database {
         ConnectionSource connectionSource = new DataSourceConnectionSource(dataSource, dataSource.getJdbcUrl());
 
         return new Database(connectionSource, dataSource);
+    }
+
+    public CompletableFuture<Void> restoreData(List<AuthUser> users, List<RecoveryCode> codes) {
+        return CompletableFuture.runAsync(() -> {
+            try {
+                TransactionManager.callInTransaction(connectionSource, () -> {
+                    authUserRepository.replaceUsersInTransaction(users);
+                    recoveryCodeRepository.replaceCodesInTransaction(codes);
+                    return null;
+                });
+            } catch (SQLException e) {
+                throw new CompletionException(e);
+            }
+        }, executor);
     }
 
     public void close() throws Exception {

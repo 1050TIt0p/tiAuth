@@ -111,10 +111,7 @@ public class RecoveryCodeRepository {
         executor.submit(() -> {
             try {
                 recoveryCodeDao.callBatchTasks(() -> {
-                    recoveryCodeDao.deleteBuilder().delete();
-                    for (RecoveryCode code : codes) {
-                        recoveryCodeDao.create(code);
-                    }
+                    replaceCodesInTransaction(codes);
                     return null;
                 });
                 future.complete(null);
@@ -124,5 +121,14 @@ public class RecoveryCodeRepository {
             }
         });
         return future;
+    }
+
+    public void replaceCodesInTransaction(List<RecoveryCode> codes) throws SQLException {
+        recoveryCodeDao.deleteBuilder().delete();
+        for (RecoveryCode code : codes) {
+            if (recoveryCodeDao.create(code) != 1) {
+                throw new SQLException("Failed to restore recovery code");
+            }
+        }
     }
 }

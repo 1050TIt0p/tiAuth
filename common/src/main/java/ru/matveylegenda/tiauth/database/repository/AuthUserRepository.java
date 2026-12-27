@@ -120,10 +120,7 @@ public class AuthUserRepository {
         executor.submit(() -> {
             try {
                 authUserDao.callBatchTasks(() -> {
-                    authUserDao.deleteBuilder().delete();
-                    for (AuthUser user : users) {
-                        authUserDao.create(user);
-                    }
+                    replaceUsersInTransaction(users);
                     return null;
                 });
                 future.complete(null);
@@ -133,6 +130,15 @@ public class AuthUserRepository {
             }
         });
         return future;
+    }
+
+    public void replaceUsersInTransaction(List<AuthUser> users) throws SQLException {
+        authUserDao.deleteBuilder().delete();
+        for (AuthUser user : users) {
+            if (authUserDao.create(user) != 1) {
+                throw new SQLException("Failed to restore user");
+            }
+        }
     }
 
     public CompletableFuture<Integer> getUserCountByIp(String ip) {

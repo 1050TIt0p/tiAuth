@@ -110,9 +110,8 @@ public final class DatabaseBackup {
     }
 
     private CompletableFuture<Void> restoreData(BackupData data) {
-        return database.getAuthUserRepository().replaceUsers(data.users())
-                .thenCompose(ignored -> database.getRecoveryCodeRepository().replaceCodes(data.recoveryCodes()))
-                .whenComplete((ignored, throwable) -> clearCaches())
+        return database.restoreData(data.users(), data.recoveryCodes())
+                .thenRun(this::clearCaches)
                 .thenCompose(ignored -> restoreAddonData(data.addons()));
     }
 
