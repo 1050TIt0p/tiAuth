@@ -283,7 +283,7 @@ public class MessagesConfig extends YamlSerializable {
 
                 admin.usage = "{prefix} &fИспользование: &#8833EC/tiauth <reload|unregister|changepassword|forcelogin|forceregister|forcepremium|migrate|backup>";
                 admin.config.reload = "{prefix} &fКонфиги перезагружены";
-                admin.unregister.usage = "{prefix} &fИспользование: &#8833EC/tiauth unregister";
+                admin.unregister.usage = "{prefix} &fИспользование: &#8833EC/tiauth unregister <ник>";
                 admin.unregister.success = "{prefix} &fВы успешно удалили аккаунт игрока &#8833EC{player}";
                 admin.changePassword.usage = "{prefix} &fИспользование: &#8833EC/tiauth changepassword <игрок> <пароль>";
                 admin.changePassword.success = "{prefix} &fВы успешно изменили пароль игрока &#8833EC{player}";
@@ -393,7 +393,7 @@ public class MessagesConfig extends YamlSerializable {
 
                 admin.usage = "{prefix} &fUsage: &#8833EC/tiauth <reload|unregister|changepassword|forcelogin|forceregister|forcepremium|migrate|backup>";
                 admin.config.reload = "{prefix} &fConfigs reloaded";
-                admin.unregister.usage = "{prefix} &fUsage: &#8833EC/tiauth unregister";
+                admin.unregister.usage = "{prefix} &fUsage: &#8833EC/tiauth unregister <player>";
                 admin.unregister.success = "{prefix} &fYou have successfully deleted the account of player &#8833EC{player}";
                 admin.changePassword.usage = "{prefix} &fUsage: &#8833EC/tiauth changepassword <player> <password>";
                 admin.changePassword.success = "{prefix} &fYou have successfully changed the password for player &#8833EC{player}";
