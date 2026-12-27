@@ -55,6 +55,7 @@ public class MessagesConfig extends YamlSerializable {
         public Unregister unregister = new Unregister();
         public ChangePassword changePassword = new ChangePassword();
         public ForceLogin forceLogin = new ForceLogin();
+        public Logout logout = new Logout();
         public ForceRegister forceRegister = new ForceRegister();
         public ForcePremium forcePremium = new ForcePremium();
         public Migrate migrate = new Migrate();
@@ -91,6 +92,14 @@ public class MessagesConfig extends YamlSerializable {
             public String usage;
             public String isAuthenticated;
             public String success;
+        }
+
+        @NewLine
+        public static class Logout {
+            public String usage;
+            public String noSession;
+            public String success;
+            public String premium;
         }
 
         @NewLine
@@ -189,6 +198,7 @@ public class MessagesConfig extends YamlSerializable {
         public static class Logout {
             public String logoutByPremium;
             public String success;
+            public String forced;
         }
 
         @NewLine
@@ -302,7 +312,7 @@ public class MessagesConfig extends YamlSerializable {
                 playerNotFound = "{prefix} &fИгрок не найден";
                 noPermission = "{prefix} &fНедостаточно прав";
 
-                admin.usage = "{prefix} &fИспользование: &#8833EC/tiauth <reload|info|unregister|changepassword|forcelogin|forceregister|forcepremium|migrate|backup>";
+                admin.usage = "{prefix} &fИспользование: &#8833EC/tiauth <reload|info|unregister|changepassword|forcelogin|logout|forceregister|forcepremium|migrate|backup>";
                 admin.config.reload = "{prefix} &fКонфиги перезагружены";
                 admin.info.usage = "{prefix} &fИспользование: &#8833EC/tiauth info <ник>";
                 admin.info.message = "{prefix} &fИнформация об аккаунте &#8833EC{player}\n"
@@ -324,6 +334,10 @@ public class MessagesConfig extends YamlSerializable {
                 admin.forceLogin.usage = "{prefix} &fИспользование: &#8833EC/tiauth forcelogin <ник>";
                 admin.forceLogin.isAuthenticated = "{prefix} &fИгрок &#8833EC{player} &fуже авторизован";
                 admin.forceLogin.success = "{prefix} &fВы успешно авторизовали игрока &#8833EC{player}";
+                admin.logout.usage = "{prefix} &fИспользование: &#8833EC/tiauth logout <ник>";
+                admin.logout.noSession = "{prefix} &fУ игрока &#8833EC{player} &fнет активной сессии";
+                admin.logout.success = "{prefix} &fСессия игрока &#8833EC{player} &fсброшена";
+                admin.logout.premium = "{prefix} &fСессия игрока &#8833EC{player} &fсброшена. Автоматический вход по лицензии остаётся включённым";
                 admin.forceRegister.usage = "{prefix} &fИспользование: &#8833EC/tiauth forceregister <ник> <пароль>";
                 admin.forceRegister.alreadyRegistered = "{prefix} &fИгрок &#8833EC{player} &fуже зарегистрирован";
                 admin.forceRegister.success = "{prefix} &fВы успешно зарегистрировали аккаунт &#8833EC{player}";
@@ -366,6 +380,7 @@ public class MessagesConfig extends YamlSerializable {
                 player.changePassword.success = "{prefix} &fВы успешно изменили пароль";
                 player.logout.logoutByPremium = "{prefix} &fВы не можете разлогиниться из-за &#8833ECпремиум режима";
                 player.logout.success = "{prefix} &fВы успешно вышли из аккаунта";
+                player.logout.forced = "{prefix} &fАдминистратор завершил вашу сессию. Подключитесь заново";
                 player.totp.usage = "{prefix} &fИспользование: &#8833EC/2fa enable [пароль]&f, &#8833EC/2fa verify <код>&f или &#8833EC/2fa disable <код>";
                 player.totp.enableUsage = "{prefix} &fИспользование: &#8833EC/2fa enable [пароль]";
                 player.totp.verifyUsage = "{prefix} &fИспользование: &#8833EC/2fa verify <код>";
@@ -430,7 +445,7 @@ public class MessagesConfig extends YamlSerializable {
                 playerNotFound = "{prefix} &fPlayer not found";
                 noPermission = "{prefix} &fInsufficient permissions";
 
-                admin.usage = "{prefix} &fUsage: &#8833EC/tiauth <reload|info|unregister|changepassword|forcelogin|forceregister|forcepremium|migrate|backup>";
+                admin.usage = "{prefix} &fUsage: &#8833EC/tiauth <reload|info|unregister|changepassword|forcelogin|logout|forceregister|forcepremium|migrate|backup>";
                 admin.config.reload = "{prefix} &fConfigs reloaded";
                 admin.info.usage = "{prefix} &fUsage: &#8833EC/tiauth info <player>";
                 admin.info.message = "{prefix} &fAccount information for &#8833EC{player}\n"
@@ -452,6 +467,10 @@ public class MessagesConfig extends YamlSerializable {
                 admin.forceLogin.usage = "{prefix} &fUsage: &#8833EC/tiauth forcelogin <nickname>";
                 admin.forceLogin.isAuthenticated = "{prefix} &fPlayer &#8833EC{player} &fis already authenticated";
                 admin.forceLogin.success = "{prefix} &fYou have successfully authenticated player &#8833EC{player}";
+                admin.logout.usage = "{prefix} &fUsage: &#8833EC/tiauth logout <nickname>";
+                admin.logout.noSession = "{prefix} &fPlayer &#8833EC{player} &fhas no active session";
+                admin.logout.success = "{prefix} &fEnded the session for &#8833EC{player}";
+                admin.logout.premium = "{prefix} &fEnded the session for &#8833EC{player}&f. Premium auto-login remains enabled";
                 admin.forceRegister.usage = "{prefix} &fUsage: &#8833EC/tiauth forceregister <username> <password>";
                 admin.forceRegister.alreadyRegistered = "{prefix} &fPlayer &#8833EC{player} &fis already registered";
                 admin.forceRegister.success = "{prefix} &fYou have successfully registered the account &#8833EC{player}";
@@ -494,6 +513,7 @@ public class MessagesConfig extends YamlSerializable {
                 player.changePassword.success = "{prefix} &fYou have successfully changed your password";
                 player.logout.logoutByPremium = "{prefix} &fYou cannot log out due to &#8833ECpremium mode";
                 player.logout.success = "{prefix} &fYou have successfully logged out";
+                player.logout.forced = "{prefix} &fAn administrator ended your session. Please reconnect";
                 player.totp.usage = "{prefix} &fUsage: &#8833EC/2fa enable [password]&f, &#8833EC/2fa verify <code>&f or &#8833EC/2fa disable <code>";
                 player.totp.enableUsage = "{prefix} &fUsage: &#8833EC/2fa enable [password]";
                 player.totp.verifyUsage = "{prefix} &fUsage: &#8833EC/2fa verify <code>";

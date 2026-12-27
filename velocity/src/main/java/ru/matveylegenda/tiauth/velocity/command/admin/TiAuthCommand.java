@@ -21,6 +21,7 @@ public class TiAuthCommand implements SimpleCommand {
         register(new UnregisterCommand(plugin), "unregister", "unreg");
         register(new ChangePasswordCommand(plugin), "changepassword", "changepass");
         register(new ForceLoginCommand(plugin), "forcelogin");
+        register(new LogoutCommand(plugin), "logout");
         register(new ForceRegisterCommand(plugin), "forceregister");
         register(new ForcePremiumCommand(plugin), "forcepremium");
         register(new MigrateCommand(plugin), "migrate");

@@ -31,6 +31,7 @@ public class CachedComponents {
         public Unregister unregister;
         public ChangePassword changePassword;
         public ForceLogin forceLogin;
+        public Logout logout;
         public ForceRegister forceRegister;
         public ForcePremium forcePremium;
         public Migrate migrate;
@@ -59,6 +60,13 @@ public class CachedComponents {
             public Component usage;
             public Component isAuthenticated;
             public Component success;
+        }
+
+        public static class Logout {
+            public Component usage;
+            public Component noSession;
+            public Component success;
+            public Component premium;
         }
 
         public static class ForceRegister {
@@ -147,6 +155,7 @@ public class CachedComponents {
         public static class Logout {
             public Component logoutByPremium;
             public Component success;
+            public Component forced;
         }
 
         public static class Totp {
@@ -275,6 +284,11 @@ public class CachedComponents {
         admin.forceLogin.usage = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.admin.forceLogin.usage, prefixRaw)));
         admin.forceLogin.isAuthenticated = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.admin.forceLogin.isAuthenticated, prefixRaw)));
         admin.forceLogin.success = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.admin.forceLogin.success, prefixRaw)));
+        admin.logout = new Admin.Logout();
+        admin.logout.usage = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.admin.logout.usage, prefixRaw)));
+        admin.logout.noSession = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.admin.logout.noSession, prefixRaw)));
+        admin.logout.success = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.admin.logout.success, prefixRaw)));
+        admin.logout.premium = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.admin.logout.premium, prefixRaw)));
 
         admin.forceRegister = new Admin.ForceRegister();
         admin.forceRegister.usage = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.admin.forceRegister.usage, prefixRaw)));
@@ -338,6 +352,7 @@ public class CachedComponents {
         player.logout = new Player.Logout();
         player.logout.logoutByPremium = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.player.logout.logoutByPremium, prefixRaw)));
         player.logout.success = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.player.logout.success, prefixRaw)));
+        player.logout.forced = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.player.logout.forced, prefixRaw)));
 
         player.premium = new Player.Premium();
         player.premium.usage = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.player.premium.usage, prefixRaw)));

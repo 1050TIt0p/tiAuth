@@ -230,10 +230,14 @@ public class AuthManager {
     }
 
     public void logoutPlayer(Player player) {
+        logoutPlayer(player, CachedComponents.IMP.player.logout.success);
+    }
+
+    public void logoutPlayer(Player player, Component reason) {
         taskManager.cancelTasks(player);
         AuthCache.logout(player.getUsername());
         SessionCache.removePlayer(player.getUsername());
-        player.disconnect(CachedComponents.IMP.player.logout.success);
+        player.disconnect(reason);
     }
 
     public void setPremium(Player player, boolean enabled) {

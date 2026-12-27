@@ -27,6 +27,7 @@ public class CachedMessages {
         public Unregister unregister;
         public ChangePassword changePassword;
         public ForceLogin forceLogin;
+        public Logout logout;
         public ForceRegister forceRegister;
         public ForcePremium forcePremium;
         public Migrate migrate;
@@ -55,6 +56,13 @@ public class CachedMessages {
             public String usage;
             public String isAuthenticated;
             public String success;
+        }
+
+        public static class Logout {
+            public String usage;
+            public String noSession;
+            public String success;
+            public String premium;
         }
 
         public static class ForceRegister {
@@ -143,6 +151,7 @@ public class CachedMessages {
         public static class Logout {
             public String logoutByPremium;
             public String success;
+            public String forced;
         }
 
         public static class Totp {
@@ -271,6 +280,11 @@ public class CachedMessages {
         admin.forceLogin.usage = COLORIZER.colorize(getPrefixed(config.admin.forceLogin.usage, prefixRaw));
         admin.forceLogin.isAuthenticated = COLORIZER.colorize(getPrefixed(config.admin.forceLogin.isAuthenticated, prefixRaw));
         admin.forceLogin.success = COLORIZER.colorize(getPrefixed(config.admin.forceLogin.success, prefixRaw));
+        admin.logout = new Admin.Logout();
+        admin.logout.usage = COLORIZER.colorize(getPrefixed(config.admin.logout.usage, prefixRaw));
+        admin.logout.noSession = COLORIZER.colorize(getPrefixed(config.admin.logout.noSession, prefixRaw));
+        admin.logout.success = COLORIZER.colorize(getPrefixed(config.admin.logout.success, prefixRaw));
+        admin.logout.premium = COLORIZER.colorize(getPrefixed(config.admin.logout.premium, prefixRaw));
 
         admin.forceRegister = new Admin.ForceRegister();
         admin.forceRegister.usage = COLORIZER.colorize(getPrefixed(config.admin.forceRegister.usage, prefixRaw));
@@ -334,6 +348,7 @@ public class CachedMessages {
         player.logout = new Player.Logout();
         player.logout.logoutByPremium = COLORIZER.colorize(getPrefixed(config.player.logout.logoutByPremium, prefixRaw));
         player.logout.success = COLORIZER.colorize(getPrefixed(config.player.logout.success, prefixRaw));
+        player.logout.forced = COLORIZER.colorize(getPrefixed(config.player.logout.forced, prefixRaw));
 
         player.premium = new Player.Premium();
         player.premium.usage = COLORIZER.colorize(getPrefixed(config.player.premium.usage, prefixRaw));

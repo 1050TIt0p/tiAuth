@@ -39,5 +39,7 @@ Authorization plugin for BungeeCord and Velocity
   - Permission: `tiauth.admin.commands.changepassword`
 - `/tiauth forcelogin <player>` - Force login player
   - Permission: `tiauth.admin.commands.forcelogin`
+- `/tiauth logout <player>` - Clear the saved session and disconnect the player if logged in. Premium auto-login stays enabled.
+  - Permission: `tiauth.admin.commands.logout`
 - `/tiauth migrate <sourceplugin> <sourcedatabase> [file] [user] [password] [host] [port] [name]` - Migrate database from other plugins/database type
   - Permission: `tiauth.admin.commands.migrate`

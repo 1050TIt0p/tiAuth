@@ -234,10 +234,14 @@ public class AuthManager {
     }
 
     public void logoutPlayer(ProxiedPlayer player) {
+        logoutPlayer(player, CachedMessages.IMP.player.logout.success);
+    }
+
+    public void logoutPlayer(ProxiedPlayer player, String reason) {
         taskManager.cancelTasks(player);
         AuthCache.logout(player.getName());
         SessionCache.removePlayer(player.getName());
-        player.disconnect(TextComponent.fromLegacy(CachedMessages.IMP.player.logout.success));
+        player.disconnect(TextComponent.fromLegacy(reason));
     }
 
     public void setPremium(ProxiedPlayer player, boolean enabled) {
