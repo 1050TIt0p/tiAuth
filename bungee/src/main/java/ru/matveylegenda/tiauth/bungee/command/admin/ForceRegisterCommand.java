@@ -5,6 +5,7 @@ import ru.matveylegenda.tiauth.bungee.TiAuth;
 import ru.matveylegenda.tiauth.bungee.manager.AuthManager;
 import ru.matveylegenda.tiauth.bungee.storage.CachedMessages;
 import ru.matveylegenda.tiauth.bungee.util.BungeeUtils;
+import ru.matveylegenda.tiauth.config.MainConfig;
 import ru.matveylegenda.tiauth.database.Database;
 
 import java.util.Locale;
@@ -33,6 +34,10 @@ public class ForceRegisterCommand implements AdminSubcommand {
 
         String playerName = args[0];
         String password = args[1];
+        if (MainConfig.IMP.auth.denyPasswordEqualToUsername && playerName.equalsIgnoreCase(password)) {
+            BungeeUtils.sendMessage(sender, CachedMessages.IMP.player.checkPassword.matchesUsername);
+            return;
+        }
 
         database.getAuthUserRepository().getUser(playerName.toLowerCase(Locale.ROOT))
                 .thenCompose(user -> {

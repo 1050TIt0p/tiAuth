@@ -124,6 +124,7 @@ public class CachedComponents {
             public Component wrongPassword;
             public Component invalidLength;
             public Component invalidPattern;
+            public Component matchesUsername;
             public Component passwordEmpty;
         }
 
@@ -227,6 +228,7 @@ public class CachedComponents {
                 public Component wrongPassword;
                 public Component invalidLength;
                 public Component invalidPattern;
+                public Component matchesUsername;
                 public Component mismatch;
                 public Component passwordEmpty;
             }
@@ -326,6 +328,7 @@ public class CachedComponents {
         player.checkPassword.wrongPassword = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.player.checkPassword.wrongPassword, prefixRaw)));
         player.checkPassword.invalidLength = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.player.checkPassword.invalidLength, prefixRaw)));
         player.checkPassword.invalidPattern = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.player.checkPassword.invalidPattern, prefixRaw)));
+        player.checkPassword.matchesUsername = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.player.checkPassword.matchesUsername, prefixRaw)));
         player.checkPassword.passwordEmpty = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.player.checkPassword.passwordEmpty, prefixRaw)));
 
         player.register = new Player.Register();
@@ -414,6 +417,7 @@ public class CachedComponents {
         player.dialog.notifications.wrongPassword = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.player.dialog.notifications.wrongPassword, prefixRaw)));
         player.dialog.notifications.invalidLength = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.player.dialog.notifications.invalidLength, prefixRaw)));
         player.dialog.notifications.invalidPattern = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.player.dialog.notifications.invalidPattern, prefixRaw)));
+        player.dialog.notifications.matchesUsername = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.player.dialog.notifications.matchesUsername, prefixRaw)));
         player.dialog.notifications.mismatch = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.player.dialog.notifications.mismatch, prefixRaw)));
         player.dialog.notifications.passwordEmpty = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.player.dialog.notifications.passwordEmpty, prefixRaw)));
 

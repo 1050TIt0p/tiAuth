@@ -1,5 +1,5 @@
 package ru.matveylegenda.tiauth.util;
 
 public enum PasswordCheck {
-    EMPTY, LENGTH, PATTERN
+    EMPTY, LENGTH, PATTERN, USERNAME
 }

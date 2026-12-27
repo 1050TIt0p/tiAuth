@@ -1,6 +1,7 @@
 package ru.matveylegenda.tiauth.velocity.command.admin;
 
 import com.velocitypowered.api.command.CommandSource;
+import ru.matveylegenda.tiauth.config.MainConfig;
 import ru.matveylegenda.tiauth.velocity.TiAuth;
 import ru.matveylegenda.tiauth.velocity.manager.AuthManager;
 import ru.matveylegenda.tiauth.velocity.storage.CachedComponents;
@@ -27,6 +28,11 @@ public class ChangePasswordCommand implements AdminSubcommand {
 
         String playerName = args[0];
         String password = args[1];
+        if (MainConfig.IMP.auth.denyPasswordEqualToUsername && playerName.equalsIgnoreCase(password)) {
+            VelocityUtils.sendMessage(sender, CachedComponents.IMP.player.checkPassword.matchesUsername);
+            return;
+        }
+
         authManager.changePasswordUser(playerName, password)
                 .thenAccept(success -> {
                     if (!success) {

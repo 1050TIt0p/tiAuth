@@ -279,6 +279,11 @@ public class MainConfig extends YamlSerializable {
         public int maxPasswordLength = 32;
 
         @Comment({
+                @CommentValue("Запрещать при регистрации и смене пароля пароли, совпадающие с ником без учёта регистра")
+        })
+        public boolean denyPasswordEqualToUsername = true;
+
+        @Comment({
                 @CommentValue("Регулярное выражение для пароля")
         })
         public String passwordPattern = "^[a-zA-Z0-9!@#$%^&*()_+\\-=\\[\\]{};':\"\\\\|,.<>/?]*$";

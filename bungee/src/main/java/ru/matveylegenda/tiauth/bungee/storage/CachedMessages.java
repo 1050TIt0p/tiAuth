@@ -120,6 +120,7 @@ public class CachedMessages {
             public String wrongPassword;
             public String invalidLength;
             public String invalidPattern;
+            public String matchesUsername;
             public String passwordEmpty;
         }
 
@@ -223,6 +224,7 @@ public class CachedMessages {
                 public String wrongPassword;
                 public String invalidLength;
                 public String invalidPattern;
+                public String matchesUsername;
                 public String mismatch;
                 public String passwordEmpty;
             }
@@ -322,6 +324,7 @@ public class CachedMessages {
         player.checkPassword.wrongPassword = COLORIZER.colorize(getPrefixed(config.player.checkPassword.wrongPassword, prefixRaw));
         player.checkPassword.invalidLength = COLORIZER.colorize(getPrefixed(config.player.checkPassword.invalidLength, prefixRaw));
         player.checkPassword.invalidPattern = COLORIZER.colorize(getPrefixed(config.player.checkPassword.invalidPattern, prefixRaw));
+        player.checkPassword.matchesUsername = COLORIZER.colorize(getPrefixed(config.player.checkPassword.matchesUsername, prefixRaw));
         player.checkPassword.passwordEmpty = COLORIZER.colorize(getPrefixed(config.player.checkPassword.passwordEmpty, prefixRaw));
 
         player.register = new Player.Register();
@@ -410,6 +413,7 @@ public class CachedMessages {
         player.dialog.notifications.wrongPassword = COLORIZER.colorize(getPrefixed(config.player.dialog.notifications.wrongPassword, prefixRaw));
         player.dialog.notifications.invalidLength = COLORIZER.colorize(getPrefixed(config.player.dialog.notifications.invalidLength, prefixRaw));
         player.dialog.notifications.invalidPattern = COLORIZER.colorize(getPrefixed(config.player.dialog.notifications.invalidPattern, prefixRaw));
+        player.dialog.notifications.matchesUsername = COLORIZER.colorize(getPrefixed(config.player.dialog.notifications.matchesUsername, prefixRaw));
         player.dialog.notifications.mismatch = COLORIZER.colorize(getPrefixed(config.player.dialog.notifications.mismatch, prefixRaw));
         player.dialog.notifications.passwordEmpty = COLORIZER.colorize(getPrefixed(config.player.dialog.notifications.passwordEmpty, prefixRaw));
 

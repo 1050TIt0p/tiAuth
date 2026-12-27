@@ -1,6 +1,7 @@
 package ru.matveylegenda.tiauth.velocity.command.admin;
 
 import com.velocitypowered.api.command.CommandSource;
+import ru.matveylegenda.tiauth.config.MainConfig;
 import ru.matveylegenda.tiauth.database.Database;
 import ru.matveylegenda.tiauth.velocity.TiAuth;
 import ru.matveylegenda.tiauth.velocity.manager.AuthManager;
@@ -33,6 +34,10 @@ public class ForceRegisterCommand implements AdminSubcommand {
 
         String playerName = args[0];
         String password = args[1];
+        if (MainConfig.IMP.auth.denyPasswordEqualToUsername && playerName.equalsIgnoreCase(password)) {
+            VelocityUtils.sendMessage(sender, CachedComponents.IMP.player.checkPassword.matchesUsername);
+            return;
+        }
 
         database.getAuthUserRepository().getUser(playerName.toLowerCase(Locale.ROOT))
                 .thenCompose(user -> {

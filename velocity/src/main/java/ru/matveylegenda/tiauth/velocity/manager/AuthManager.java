@@ -74,7 +74,7 @@ public class AuthManager {
             return;
         }
 
-        if (rejectPassword(player, password, PasswordCheck.EMPTY, PasswordCheck.LENGTH, PasswordCheck.PATTERN)) {
+        if (rejectPassword(player, password, PasswordCheck.EMPTY, PasswordCheck.LENGTH, PasswordCheck.PATTERN, PasswordCheck.USERNAME)) {
             return;
         }
 
@@ -197,7 +197,7 @@ public class AuthManager {
         if (rejectPassword(player, oldPassword, PasswordCheck.EMPTY, PasswordCheck.LENGTH)) {
             return;
         }
-        if (rejectPassword(player, newPassword, PasswordCheck.EMPTY, PasswordCheck.LENGTH, PasswordCheck.PATTERN)) {
+        if (rejectPassword(player, newPassword, PasswordCheck.EMPTY, PasswordCheck.LENGTH, PasswordCheck.PATTERN, PasswordCheck.USERNAME)) {
             return;
         }
 
@@ -577,7 +577,7 @@ public class AuthManager {
     ) {
         player.sendMessage(chat);
 
-        if (supportsDialog(player)) {
+        if (!AuthCache.isAuthenticated(player.getUsername()) && supportsDialog(player)) {
             showLoginDialog(player, dialog);
         }
 
@@ -611,6 +611,10 @@ public class AuthManager {
         } else if (checkSet.contains(PasswordCheck.PATTERN) && !passwordPattern.matcher(password).matches()) {
             errorMessage = CachedComponents.IMP.player.checkPassword.invalidPattern;
             dialogMessage = CachedComponents.IMP.player.dialog.notifications.invalidPattern;
+        } else if (checkSet.contains(PasswordCheck.USERNAME) && MainConfig.IMP.auth.denyPasswordEqualToUsername &&
+                player.getUsername().equalsIgnoreCase(password)) {
+            errorMessage = CachedComponents.IMP.player.checkPassword.matchesUsername;
+            dialogMessage = CachedComponents.IMP.player.dialog.notifications.matchesUsername;
         } else {
             return false;
         }
