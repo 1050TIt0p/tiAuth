@@ -15,8 +15,8 @@ import ru.matveylegenda.tiauth.cache.PremiumCache;
 public class PremiumCommand extends Command {
     private final AuthManager authManager;
 
-    public PremiumCommand(TiAuth plugin, String name) {
-        super(name);
+    public PremiumCommand(TiAuth plugin, String name, String... aliases) {
+        super(name, null, aliases);
         this.authManager = plugin.getAuthManager();
     }
 

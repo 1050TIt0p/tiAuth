@@ -339,13 +339,13 @@ public final class TiAuth extends Plugin {
     }
 
     private void registerCommands(PluginManager pluginManager) {
-        pluginManager.registerCommand(this, new TiAuthCommand(this, "tiauth", "auth"));
-        pluginManager.registerCommand(this, new LoginCommand(this, "login", "log", "l"));
-        pluginManager.registerCommand(this, new RegisterCommand(this, "register", "reg"));
-        pluginManager.registerCommand(this, new UnregisterCommand(this, "unregister", "unreg"));
-        pluginManager.registerCommand(this, new ChangePasswordCommand(this, "changepassword", "changepass"));
-        pluginManager.registerCommand(this, new PremiumCommand(this, "premium"));
-        pluginManager.registerCommand(this, new LogoutCommand(this, "logout"));
-        pluginManager.registerCommand(this, new TotpCommand(this, "2fa", "totp"));
+        pluginManager.registerCommand(this, new TiAuthCommand(this, "tiauth", MainConfig.IMP.aliases.tiauth.toArray(String[]::new)));
+        pluginManager.registerCommand(this, new LoginCommand(this, "login", MainConfig.IMP.aliases.login.toArray(String[]::new)));
+        pluginManager.registerCommand(this, new RegisterCommand(this, "register", MainConfig.IMP.aliases.register.toArray(String[]::new)));
+        pluginManager.registerCommand(this, new UnregisterCommand(this, "unregister", MainConfig.IMP.aliases.unregister.toArray(String[]::new)));
+        pluginManager.registerCommand(this, new ChangePasswordCommand(this, "changepassword", MainConfig.IMP.aliases.changepassword.toArray(String[]::new)));
+        pluginManager.registerCommand(this, new PremiumCommand(this, "premium", MainConfig.IMP.aliases.premium.toArray(String[]::new)));
+        pluginManager.registerCommand(this, new LogoutCommand(this, "logout", MainConfig.IMP.aliases.logout.toArray(String[]::new)));
+        pluginManager.registerCommand(this, new TotpCommand(this, "totp", MainConfig.IMP.aliases.totp.toArray(String[]::new)));
     }
 }

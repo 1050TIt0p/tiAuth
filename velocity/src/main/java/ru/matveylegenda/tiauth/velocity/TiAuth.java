@@ -284,14 +284,14 @@ public final class TiAuth {
 
     private void registerCommands() {
         CommandManager commandManager = server.getCommandManager();
-        commandManager.register(commandManager.metaBuilder("tiauth").aliases("auth").build(), new TiAuthCommand(this));
-        commandManager.register(commandManager.metaBuilder("login").aliases("log", "l").build(), new LoginCommand(this));
-        commandManager.register(commandManager.metaBuilder("register").aliases("reg").build(), new RegisterCommand(this));
-        commandManager.register(commandManager.metaBuilder("unregister").aliases("unreg").build(), new UnregisterCommand(this));
-        commandManager.register(commandManager.metaBuilder("changepassword").aliases("changepass").build(), new ChangePasswordCommand(this));
-        commandManager.register(commandManager.metaBuilder("premium").build(), new PremiumCommand(this));
-        commandManager.register(commandManager.metaBuilder("logout").build(), new LogoutCommand(this));
-        commandManager.register(commandManager.metaBuilder("2fa").aliases("totp").build(), new TotpCommand(this));
+        commandManager.register(commandManager.metaBuilder("tiauth").aliases(MainConfig.IMP.aliases.tiauth.toArray(String[]::new)).build(), new TiAuthCommand(this));
+        commandManager.register(commandManager.metaBuilder("login").aliases(MainConfig.IMP.aliases.login.toArray(String[]::new)).build(), new LoginCommand(this));
+        commandManager.register(commandManager.metaBuilder("register").aliases(MainConfig.IMP.aliases.register.toArray(String[]::new)).build(), new RegisterCommand(this));
+        commandManager.register(commandManager.metaBuilder("unregister").aliases(MainConfig.IMP.aliases.unregister.toArray(String[]::new)).build(), new UnregisterCommand(this));
+        commandManager.register(commandManager.metaBuilder("changepassword").aliases(MainConfig.IMP.aliases.changepassword.toArray(String[]::new)).build(), new ChangePasswordCommand(this));
+        commandManager.register(commandManager.metaBuilder("premium").aliases(MainConfig.IMP.aliases.premium.toArray(String[]::new)).build(), new PremiumCommand(this));
+        commandManager.register(commandManager.metaBuilder("logout").aliases(MainConfig.IMP.aliases.logout.toArray(String[]::new)).build(), new LogoutCommand(this));
+        commandManager.register(commandManager.metaBuilder("totp").aliases(MainConfig.IMP.aliases.totp.toArray(String[]::new)).build(), new TotpCommand(this));
     }
 
     private String getPluginVersion() {

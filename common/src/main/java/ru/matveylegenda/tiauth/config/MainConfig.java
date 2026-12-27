@@ -217,6 +217,23 @@ public class MainConfig extends YamlSerializable {
         public int minIdle = -1;
     }
 
+    @NewLine
+    @Comment({
+            @CommentValue("Алиасы команд")
+    })
+    public Aliases aliases = new Aliases();
+
+    public static class Aliases {
+        public List<String> tiauth = List.of("auth");
+        public List<String> login = List.of("log", "l");
+        public List<String> register = List.of("reg");
+        public List<String> unregister = List.of("unreg");
+        public List<String> changepassword = List.of("changepass");
+        public List<String> premium = List.of("license");
+        public List<String> logout = List.of("signout");
+        public List<String> totp = List.of("2fa");
+    }
+
     public Auth auth;
 
     @NewLine
