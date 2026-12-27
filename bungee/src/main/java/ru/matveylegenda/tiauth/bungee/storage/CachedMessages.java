@@ -25,6 +25,7 @@ public class CachedMessages {
         public Config config;
         public Info info;
         public Stats stats;
+        public Accounts accounts;
         public Unregister unregister;
         public ChangePassword changePassword;
         public ForceLogin forceLogin;
@@ -46,6 +47,12 @@ public class CachedMessages {
         public static class Stats {
             public String usage;
             public String message;
+        }
+
+        public static class Accounts {
+            public String usage;
+            public String message;
+            public String notFound;
         }
 
         public static class Unregister {
@@ -282,6 +289,11 @@ public class CachedMessages {
         admin.stats = new Admin.Stats();
         admin.stats.usage = COLORIZER.colorize(getPrefixed(config.admin.stats.usage, prefixRaw));
         admin.stats.message = COLORIZER.colorize(getPrefixed(config.admin.stats.message, prefixRaw));
+
+        admin.accounts = new Admin.Accounts();
+        admin.accounts.usage = COLORIZER.colorize(getPrefixed(config.admin.accounts.usage, prefixRaw));
+        admin.accounts.message = COLORIZER.colorize(getPrefixed(config.admin.accounts.message, prefixRaw));
+        admin.accounts.notFound = COLORIZER.colorize(getPrefixed(config.admin.accounts.notFound, prefixRaw));
 
         admin.unregister = new Admin.Unregister();
         admin.unregister.usage = COLORIZER.colorize(getPrefixed(config.admin.unregister.usage, prefixRaw));

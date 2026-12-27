@@ -27,6 +27,8 @@ public class VelocityUtils {
     public final Pattern RECOVERY_CODES = Pattern.compile("\\{recovery_codes}");
     public final Pattern AUTHENTICATED = Pattern.compile("\\{authenticated}");
 
+    public final Pattern IP = Pattern.compile("\\{ip}");
+    public final Pattern ACCOUNTS = Pattern.compile("\\{accounts}");
     public final Pattern TOTAL = Pattern.compile("\\{total}");
     public final Pattern PREMIUM_PERCENT = Pattern.compile("\\{premium_percent}");
     public final Pattern TOTP_PERCENT = Pattern.compile("\\{totp_percent}");

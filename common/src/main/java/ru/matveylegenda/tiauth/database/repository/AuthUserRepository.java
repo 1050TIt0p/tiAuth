@@ -8,9 +8,13 @@ import com.j256.ormlite.table.TableUtils;
 import ru.matveylegenda.tiauth.database.Database;
 import ru.matveylegenda.tiauth.database.model.AuthUser;
 
+import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.sql.SQLException;
 import java.time.ZonedDateTime;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
@@ -194,6 +198,57 @@ public class AuthUserRepository {
             if (authUserDao.create(user) != 1) {
                 throw new SQLException("Failed to restore user");
             }
+        }
+    }
+
+    public CompletableFuture<Map<String, List<String>>> getAccounts(String target) {
+        return CompletableFuture.supplyAsync(() -> {
+            Map<String, List<String>> accounts = new LinkedHashMap<>();
+            try {
+                String ip = parseIp(target);
+                if (ip != null) {
+                    findAccounts(accounts, target);
+                } else {
+                    AuthUser user = authUserDao.queryForId(target.toLowerCase(Locale.ROOT));
+                    if (user != null) {
+                        findAccounts(accounts, user.getLastIp());
+                        findAccounts(accounts, user.getRegIp());
+                    }
+                }
+                return accounts;
+            } catch (SQLException e) {
+                Database.LOGGER.log(Level.WARNING, "Error during account search", e);
+                throw new CompletionException(e);
+            }
+        }, executor);
+    }
+
+    private void findAccounts(Map<String, List<String>> accounts, String address) throws SQLException {
+        String ip = parseIp(address);
+        if (ip == null || accounts.containsKey(ip)) {
+            return;
+        }
+
+        List<String> addresses = ip.equals(address) ? List.of(ip) : List.of(ip, address);
+        List<String> names = authUserDao.queryBuilder()
+                .selectColumns("realName")
+                .orderBy("username", true)
+                .where().in("lastIp", addresses).or().in("regIp", addresses)
+                .query().stream().map(AuthUser::getRealName).toList();
+        if (!names.isEmpty()) {
+            accounts.put(ip, names);
+        }
+    }
+
+    private String parseIp(String value) {
+        if (value == null || (value.indexOf(':') < 0 && !value.matches("[0-9]{1,3}(\\.[0-9]{1,3}){3}"))) {
+            return null;
+        }
+        try {
+            InetAddress address = InetAddress.getByName(value);
+            return address.isAnyLocalAddress() ? null : address.getHostAddress();
+        } catch (UnknownHostException e) {
+            return null;
         }
     }
 

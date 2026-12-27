@@ -33,6 +33,10 @@ Authorization plugin for BungeeCord and Velocity
   - Permission: `tiauth.admin.commands.reload`
 - `/tiauth info <player>` - Show account info
   - Permission: `tiauth.admin.commands.info`
+- `/tiauth stats` - Show account statistics, active sessions, and temporary IP bans
+  - Permission: `tiauth.admin.commands.stats`
+- `/tiauth accounts <player/IP>` - Find accounts that share a registration or last login IP address
+  - Permission: `tiauth.admin.commands.accounts`
 - `/tiauth unregister <player>` - Delete player account
   - Permission: `tiauth.admin.commands.unregister`
 - `/tiauth changepassword <player> <password>` - Change player password
