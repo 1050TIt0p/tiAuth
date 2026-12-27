@@ -58,17 +58,21 @@ public final class TiAuth extends Plugin {
         }
         MainConfig.IMP.reload();
         MessagesConfig.IMP.reload();
-        initializeSecretKey(dataFolder);
         loadLibraries();
     }
 
     @Override
     public void onEnable() {
-        FloodgateSupport.initialize(getProxy().getPluginManager().getPlugin("floodgate") != null);
         File dataFolder = getDataFolder();
         if (!dataFolder.exists()) {
             dataFolder.mkdir();
         }
+
+        if (!initializeSecretKey(dataFolder)) {
+            return;
+        }
+
+        FloodgateSupport.initialize(getProxy().getPluginManager().getPlugin("floodgate") != null);
         initializeDatabase(dataFolder);
         databaseBackup = new DatabaseBackup(database);
         autoBackupManager = new AutoBackupManager(this);
@@ -235,12 +239,14 @@ public final class TiAuth extends Plugin {
         libraryManager.loadLibrary(kyoriOption);
     }
 
-    private void initializeSecretKey(File dataFolder) {
+    private boolean initializeSecretKey(File dataFolder) {
         try {
             secretKey = KeyLoader.loadOrGenerateKey(dataFolder.toPath());
-        } catch (IOException e) {
+            return true;
+        } catch (IOException | IllegalArgumentException e) {
             logger.log(Level.SEVERE, "Error during secret key initialization. Stopping server...", e);
             getProxy().stop();
+            return false;
         }
     }
 
