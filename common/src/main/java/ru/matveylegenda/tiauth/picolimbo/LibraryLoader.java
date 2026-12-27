@@ -7,14 +7,18 @@ import com.sun.jna.Pointer;
 import ru.matveylegenda.tiauth.config.MainConfig;
 
 import java.io.BufferedReader;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.OutputStream;
 import java.net.URI;
+import java.net.URLConnection;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
+import java.util.HexFormat;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -32,59 +36,68 @@ public class LibraryLoader {
     }
 
     public static RustLib loadOrDownloadLib(Path dataFolder) throws Exception {
-        String fileName = getFileName();
-        Path libPath = dataFolder.resolve(fileName);
-        boolean needsDownload = true;
-
-        if (Files.exists(libPath)) {
-            if (MainConfig.IMP.servers.virtualServerAutoUpdate) {
-                LOGGER.info("Checking for updates for PicoLimbo...");
-                String localHash = calculateLocalFileHash(libPath);
-                String remoteHash = getRemoteHash(fileName);
-
-                if (remoteHash == null) {
-                    LOGGER.info("Update check failed");
-                    needsDownload = false;
-                } else if (remoteHash.equalsIgnoreCase(localHash)) {
-                    LOGGER.info("You are using the latest version of PicoLimbo");
-                    needsDownload = false;
-                } else {
-                    LOGGER.info("A new version of PicoLimbo is available. Updating...");
-                }
-            } else {
-                needsDownload = false;
-            }
-        }
-
-        if (needsDownload) {
-            LOGGER.info("Downloading PicoLimbo...");
-            String downloadUrl = BASE_URL + fileName;
-
-            try (InputStream in = URI.create(downloadUrl).toURL().openStream()) {
-                Files.copy(in, libPath, StandardCopyOption.REPLACE_EXISTING);
-                LOGGER.info("Download complete");
-            } catch (Exception e) {
-                throw new RuntimeException("Failed to download PicoLimbo library from: " + downloadUrl, e);
-            }
-        }
-
-        return Native.load(libPath.toAbsolutePath().toString(), RustLib.class);
+        Path libPath = dataFolder.resolve(getFileName()).toAbsolutePath();
+        prepareLibrary(libPath, MainConfig.IMP.servers.virtualServerAutoUpdate);
+        return Native.load(libPath.toString(), RustLib.class);
     }
 
-    private static String getRemoteHash(String fileName) {
-        String hashUrl = BASE_URL + fileName + ".sha256";
-
-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(
-                URI.create(hashUrl).toURL().openStream(), StandardCharsets.UTF_8))) {
-
-            String line = reader.readLine();
-            if (line != null && !line.trim().isEmpty()) {
-                return line.trim().split("\\s+")[0];
-            }
-        } catch (Exception e) {
-            LOGGER.log(Level.WARNING, "Could not fetch remote hash", e);
+    private static void prepareLibrary(Path libPath, boolean autoUpdate) throws Exception {
+        boolean installed = Files.isRegularFile(libPath);
+        if (installed && !autoUpdate) {
+            return;
         }
-        return null;
+
+        String fileName = libPath.getFileName().toString();
+        String expectedHash;
+        try {
+            expectedHash = getRemoteHash(fileName);
+        } catch (IOException e) {
+            if (!installed) {
+                throw e;
+            }
+            LOGGER.log(Level.WARNING, "Could not check PicoLimbo for updates. Using installed library", e);
+            return;
+        }
+
+        if (installed && expectedHash.equalsIgnoreCase(calculateLocalFileHash(libPath))) {
+            LOGGER.info("You are using the latest version of PicoLimbo");
+            return;
+        }
+
+        LOGGER.info("Downloading PicoLimbo...");
+        Path temporary = Files.createTempFile(libPath.getParent(), fileName, ".tmp");
+        try {
+            try (InputStream in = openDownload(fileName);
+                 OutputStream out = Files.newOutputStream(temporary)) {
+                in.transferTo(out);
+            }
+            if (!expectedHash.equalsIgnoreCase(calculateLocalFileHash(temporary))) {
+                throw new IOException("SHA-256 mismatch for " + fileName);
+            }
+            Files.move(temporary, libPath, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            LOGGER.info("PicoLimbo download verified");
+        } finally {
+            Files.deleteIfExists(temporary);
+        }
+    }
+
+    private static String getRemoteHash(String fileName) throws IOException {
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(
+                openDownload(fileName + ".sha256"), StandardCharsets.UTF_8))) {
+            String line = reader.readLine();
+            String hash = line == null ? "" : line.trim().split("\\s+", 2)[0];
+            if (!hash.matches("[0-9a-fA-F]{64}")) {
+                throw new IOException("Invalid SHA-256 checksum for " + fileName);
+            }
+            return hash;
+        }
+    }
+
+    private static InputStream openDownload(String fileName) throws IOException {
+        URLConnection connection = URI.create(BASE_URL + fileName).toURL().openConnection();
+        connection.setConnectTimeout(10_000);
+        connection.setReadTimeout(30_000);
+        return connection.getInputStream();
     }
 
     private static String calculateLocalFileHash(Path filePath) throws Exception {
@@ -97,12 +110,7 @@ public class LibraryLoader {
             }
         }
 
-        byte[] hashBytes = digest.digest();
-        StringBuilder sb = new StringBuilder();
-        for (byte b : hashBytes) {
-            sb.append(String.format("%02x", b));
-        }
-        return sb.toString();
+        return HexFormat.of().formatHex(digest.digest());
     }
 
     private static String getFileName() {
