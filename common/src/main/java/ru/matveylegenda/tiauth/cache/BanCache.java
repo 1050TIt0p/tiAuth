@@ -6,6 +6,7 @@ import lombok.experimental.UtilityClass;
 import ru.matveylegenda.tiauth.config.MainConfig;
 
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Stream;
 
 @UtilityClass
 public class BanCache {
@@ -34,6 +35,12 @@ public class BanCache {
 
     public int getTotpRemainingSeconds(String ip) {
         return TOTP.getRemainingSeconds(ip);
+    }
+
+    public long countBannedIps() {
+        return Stream.concat(AUTH.bans.asMap().keySet().stream(), TOTP.bans.asMap().keySet().stream())
+                .distinct()
+                .count();
     }
 
     private static class BanInstance {

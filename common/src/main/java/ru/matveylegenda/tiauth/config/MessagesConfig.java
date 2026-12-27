@@ -52,6 +52,7 @@ public class MessagesConfig extends YamlSerializable {
         public String usage;
         public Config config = new Config();
         public Info info = new Info();
+        public Stats stats = new Stats();
         public Unregister unregister = new Unregister();
         public ChangePassword changePassword = new ChangePassword();
         public ForceLogin forceLogin = new ForceLogin();
@@ -73,6 +74,12 @@ public class MessagesConfig extends YamlSerializable {
             public String yes;
             public String no;
             public String unknown;
+        }
+
+        @NewLine
+        public static class Stats {
+            public String usage;
+            public String message;
         }
 
         @NewLine
@@ -317,7 +324,7 @@ public class MessagesConfig extends YamlSerializable {
                 playerNotFound = "{prefix} &fИгрок не найден";
                 noPermission = "{prefix} &fНедостаточно прав";
 
-                admin.usage = "{prefix} &fИспользование: &#8833EC/tiauth <reload|info|unregister|changepassword|forcelogin|logout|forceregister|forcepremium|migrate|backup>";
+                admin.usage = "{prefix} &fИспользование: &#8833EC/tiauth <reload|info|stats|unregister|changepassword|forcelogin|logout|forceregister|forcepremium|migrate|backup>";
                 admin.config.reload = "{prefix} &fКонфиги перезагружены";
                 admin.info.usage = "{prefix} &fИспользование: &#8833EC/tiauth info <ник>";
                 admin.info.message = "{prefix} &fИнформация об аккаунте &#8833EC{player}\n"
@@ -332,6 +339,19 @@ public class MessagesConfig extends YamlSerializable {
                 admin.info.yes = "Да";
                 admin.info.no = "Нет";
                 admin.info.unknown = "Неизвестно";
+                admin.stats.usage = "{prefix} &fИспользование: &#8833EC/tiauth stats";
+                admin.stats.message = "{prefix} &fСтатистика сервера\n"
+                        + "&fВсего аккаунтов: &#8833EC{total}\n"
+                        + "&fЛицензионных аккаунтов: &#8833EC{premium} &7({premium_percent}%)\n"
+                        + "&fАккаунтов с 2FA: &#8833EC{totp} &7({totp_percent}%)\n"
+                        + "&fРегистраций за сегодня: &#8833EC{registered_today}\n"
+                        + "&fРегистраций за 7 дней: &#8833EC{registered_7d}\n"
+                        + "&fРегистраций за 30 дней: &#8833EC{registered_30d}\n"
+                        + "&fАктивных аккаунтов за 24 часа: &#8833EC{active_24h}\n"
+                        + "&fАктивных аккаунтов за 7 дней: &#8833EC{active_7d}\n"
+                        + "&fАктивных аккаунтов за 30 дней: &#8833EC{active_30d}\n"
+                        + "&fАктивных сессий: &#8833EC{sessions}\n"
+                        + "&fВременно заблокированных IP: &#8833EC{banned_ips}";
                 admin.unregister.usage = "{prefix} &fИспользование: &#8833EC/tiauth unregister <ник>";
                 admin.unregister.success = "{prefix} &fВы успешно удалили аккаунт игрока &#8833EC{player}";
                 admin.changePassword.usage = "{prefix} &fИспользование: &#8833EC/tiauth changepassword <игрок> <пароль>";
@@ -455,7 +475,7 @@ public class MessagesConfig extends YamlSerializable {
                 playerNotFound = "{prefix} &fPlayer not found";
                 noPermission = "{prefix} &fInsufficient permissions";
 
-                admin.usage = "{prefix} &fUsage: &#8833EC/tiauth <reload|info|unregister|changepassword|forcelogin|logout|forceregister|forcepremium|migrate|backup>";
+                admin.usage = "{prefix} &fUsage: &#8833EC/tiauth <reload|info|stats|unregister|changepassword|forcelogin|logout|forceregister|forcepremium|migrate|backup>";
                 admin.config.reload = "{prefix} &fConfigs reloaded";
                 admin.info.usage = "{prefix} &fUsage: &#8833EC/tiauth info <player>";
                 admin.info.message = "{prefix} &fAccount information for &#8833EC{player}\n"
@@ -470,6 +490,19 @@ public class MessagesConfig extends YamlSerializable {
                 admin.info.yes = "Yes";
                 admin.info.no = "No";
                 admin.info.unknown = "Unknown";
+                admin.stats.usage = "{prefix} &fUsage: &#8833EC/tiauth stats";
+                admin.stats.message = "{prefix} &fServer statistics\n"
+                        + "&fTotal accounts: &#8833EC{total}\n"
+                        + "&fPremium accounts: &#8833EC{premium} &7({premium_percent}%)\n"
+                        + "&fAccounts with 2FA: &#8833EC{totp} &7({totp_percent}%)\n"
+                        + "&fRegistrations today: &#8833EC{registered_today}\n"
+                        + "&fRegistrations in the last 7 days: &#8833EC{registered_7d}\n"
+                        + "&fRegistrations in the last 30 days: &#8833EC{registered_30d}\n"
+                        + "&fActive accounts in the last 24 hours: &#8833EC{active_24h}\n"
+                        + "&fActive accounts in the last 7 days: &#8833EC{active_7d}\n"
+                        + "&fActive accounts in the last 30 days: &#8833EC{active_30d}\n"
+                        + "&fActive sessions: &#8833EC{sessions}\n"
+                        + "&fTemporarily banned IPs: &#8833EC{banned_ips}";
                 admin.unregister.usage = "{prefix} &fUsage: &#8833EC/tiauth unregister <player>";
                 admin.unregister.success = "{prefix} &fYou have successfully deleted the account of player &#8833EC{player}";
                 admin.changePassword.usage = "{prefix} &fUsage: &#8833EC/tiauth changepassword <player> <password>";

@@ -27,6 +27,18 @@ public class VelocityUtils {
     public final Pattern RECOVERY_CODES = Pattern.compile("\\{recovery_codes}");
     public final Pattern AUTHENTICATED = Pattern.compile("\\{authenticated}");
 
+    public final Pattern TOTAL = Pattern.compile("\\{total}");
+    public final Pattern PREMIUM_PERCENT = Pattern.compile("\\{premium_percent}");
+    public final Pattern TOTP_PERCENT = Pattern.compile("\\{totp_percent}");
+    public final Pattern REGISTERED_TODAY = Pattern.compile("\\{registered_today}");
+    public final Pattern REGISTERED_7D = Pattern.compile("\\{registered_7d}");
+    public final Pattern REGISTERED_30D = Pattern.compile("\\{registered_30d}");
+    public final Pattern ACTIVE_24H = Pattern.compile("\\{active_24h}");
+    public final Pattern ACTIVE_7D = Pattern.compile("\\{active_7d}");
+    public final Pattern ACTIVE_30D = Pattern.compile("\\{active_30d}");
+    public final Pattern SESSIONS = Pattern.compile("\\{sessions}");
+    public final Pattern BANNED_IPS = Pattern.compile("\\{banned_ips}");
+
     public void sendMessage(Audience sender, Component message) {
         if (message.equals(Component.empty())) {
             return;

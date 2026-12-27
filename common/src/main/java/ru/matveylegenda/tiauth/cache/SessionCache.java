@@ -26,6 +26,11 @@ public class SessionCache {
         return sessions.getIfPresent(name.toLowerCase(Locale.ROOT));
     }
 
+    public long countActive() {
+        sessions.cleanUp();
+        return sessions.estimatedSize();
+    }
+
     public void updateLifetime() {
         sessions.cleanUp();
         sessions.policy().expireAfterWrite().orElseThrow()
