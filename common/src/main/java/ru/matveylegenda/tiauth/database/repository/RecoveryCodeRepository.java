@@ -2,6 +2,7 @@ package ru.matveylegenda.tiauth.database.repository;
 
 import com.j256.ormlite.dao.Dao;
 import com.j256.ormlite.dao.DaoManager;
+import com.j256.ormlite.misc.TransactionManager;
 import com.j256.ormlite.stmt.DeleteBuilder;
 import com.j256.ormlite.support.ConnectionSource;
 import com.j256.ormlite.table.TableUtils;
@@ -26,14 +27,17 @@ public class RecoveryCodeRepository {
         this.executor = executor;
     }
 
-    public CompletableFuture<Void> addCodes(String[] codes, String username) {
+    public CompletableFuture<Void> replaceCodesByUsername(String username, String[] codes) {
         CompletableFuture<Void> future = new CompletableFuture<>();
         executor.submit(() -> {
             try {
-                recoveryCodeDao.callBatchTasks(() -> {
+                String lowerName = username.toLowerCase(Locale.ROOT);
+                TransactionManager.callInTransaction(recoveryCodeDao.getConnectionSource(), () -> {
+                    deleteCodes(lowerName);
                     for (String code : codes) {
-                        RecoveryCode recoveryCode = new RecoveryCode(code, username.toLowerCase(Locale.ROOT));
-                        recoveryCodeDao.createOrUpdate(recoveryCode);
+                        if (recoveryCodeDao.create(new RecoveryCode(code, lowerName)) != 1) {
+                            throw new SQLException("Failed to save recovery code");
+                        }
                     }
                     return null;
                 });
@@ -67,9 +71,7 @@ public class RecoveryCodeRepository {
         CompletableFuture<Void> future = new CompletableFuture<>();
         executor.submit(() -> {
             try {
-                DeleteBuilder<RecoveryCode, String> deleteBuilder = recoveryCodeDao.deleteBuilder();
-                deleteBuilder.where().eq("username", username.toLowerCase(Locale.ROOT));
-                deleteBuilder.delete();
+                deleteCodes(username.toLowerCase(Locale.ROOT));
                 future.complete(null);
             } catch (SQLException e) {
                 future.completeExceptionally(e);
@@ -77,6 +79,12 @@ public class RecoveryCodeRepository {
             }
         });
         return future;
+    }
+
+    private void deleteCodes(String lowerName) throws SQLException {
+        DeleteBuilder<RecoveryCode, String> deleteBuilder = recoveryCodeDao.deleteBuilder();
+        deleteBuilder.where().eq("username", lowerName);
+        deleteBuilder.delete();
     }
 
     public CompletableFuture<RecoveryCode> getRecoveryCode(String code) {

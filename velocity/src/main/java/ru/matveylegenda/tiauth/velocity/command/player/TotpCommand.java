@@ -19,6 +19,7 @@ import ru.matveylegenda.tiauth.cache.AuthCache;
 import ru.matveylegenda.tiauth.config.MainConfig;
 import ru.matveylegenda.tiauth.database.Database;
 import ru.matveylegenda.tiauth.util.EncryptionUtils;
+import ru.matveylegenda.tiauth.util.PlayerLock;
 import ru.matveylegenda.tiauth.velocity.TiAuth;
 import ru.matveylegenda.tiauth.velocity.manager.AuthManager;
 import ru.matveylegenda.tiauth.velocity.manager.TotpManager;
@@ -30,6 +31,7 @@ public class TotpCommand implements SimpleCommand {
     private final TotpManager totpManager;
     private final Database database;
     private final TiAuth plugin;
+    private final PlayerLock playerLock = new PlayerLock();
     private final SecretGenerator secretGenerator = new DefaultSecretGenerator();
     private final RecoveryCodeGenerator codesGenerator = new RecoveryCodeGenerator();
 
@@ -52,7 +54,8 @@ public class TotpCommand implements SimpleCommand {
 
         String name = player.getUsername();
 
-        if (args.length == 1 && !args[0].equalsIgnoreCase("enable") && !args[0].equalsIgnoreCase("disable")) {
+        if (args.length == 1 && !args[0].equalsIgnoreCase("enable") && !args[0].equalsIgnoreCase("disable")
+                && !args[0].equalsIgnoreCase("recovery")) {
             if (AuthCache.isTotpPending(name)) {
                 totpManager.processTotpChallenge(player, args[0]);
                 return;
@@ -73,8 +76,8 @@ public class TotpCommand implements SimpleCommand {
             handleEnable(player, args);
         } else if (args[0].equalsIgnoreCase("verify")) {
             handleVerify(player, args);
-        } else if (args[0].equalsIgnoreCase("disable")) {
-            handleDisable(player, args);
+        } else if (args[0].equalsIgnoreCase("disable") || args[0].equalsIgnoreCase("recovery")) {
+            handleDisableOrRecovery(player, args);
         } else {
             VelocityUtils.sendMessage(player, CachedComponents.IMP.player.totp.usage);
         }
@@ -134,26 +137,8 @@ public class TotpCommand implements SimpleCommand {
                                     .clickEvent(ClickEvent.copyToClipboard(secret))
                     );
 
-                    String[] codes = codesGenerator.generateCodes(MainConfig.IMP.auth.totp.recoveryCodesAmount);
-                    String[] hashedCodes = new String[codes.length];
-
-                    for (int i = 0; i < codes.length; i++) {
-                        hashedCodes[i] = TotpManager.RECOVERY_HASH.hashPassword(codes[i]);
-                    }
-
-                    return database.getRecoveryCodeRepository().removeCodesByUsername(player.getUsername())
-                            .thenCompose(v -> database.getRecoveryCodeRepository().addCodes(hashedCodes, player.getUsername()))
-                            .thenAccept(result -> {
-                                String codesStr = String.join(", ", codes);
-
-                                player.sendMessage(
-                                        CachedComponents.IMP.player.totp.recovery
-                                                .replaceText(builder -> builder.match(Pattern.compile("\\{0}")).replacement(codesStr))
-                                                .clickEvent(ClickEvent.copyToClipboard(codesStr))
-                                );
-
-                                VelocityUtils.sendMessage(player, CachedComponents.IMP.player.totp.verified);
-                            });
+                    return generateRecoveryCodes(player)
+                            .thenRun(() -> VelocityUtils.sendMessage(player, CachedComponents.IMP.player.totp.verified));
                 })
                 .exceptionally(throwable -> {
                     VelocityUtils.sendMessage(player, CachedComponents.IMP.queryError);
@@ -199,13 +184,44 @@ public class TotpCommand implements SimpleCommand {
         }
     }
 
-    private void handleDisable(Player player, String[] args) {
-        if (args.length != 2) {
-            VelocityUtils.sendMessage(player, CachedComponents.IMP.player.totp.disableUsage);
+    private CompletableFuture<Void> generateRecoveryCodes(Player player) {
+        String[] codes = codesGenerator.generateCodes(MainConfig.IMP.auth.totp.recoveryCodesAmount);
+        String[] hashedCodes = new String[codes.length];
+
+        for (int i = 0; i < codes.length; i++) {
+            hashedCodes[i] = TotpManager.RECOVERY_HASH.hashPassword(codes[i]);
+        }
+
+        return database.getRecoveryCodeRepository().replaceCodesByUsername(player.getUsername(), hashedCodes)
+                .thenRun(() -> {
+                    String codesStr = String.join(", ", codes);
+
+                    player.sendMessage(
+                            CachedComponents.IMP.player.totp.recovery
+                                    .replaceText(builder -> builder.match(Pattern.compile("\\{0}")).replacement(codesStr))
+                                    .clickEvent(ClickEvent.copyToClipboard(codesStr))
+                    );
+                });
+    }
+
+    private void handleDisableOrRecovery(Player player, String[] args) {
+        String name = player.getUsername();
+        if (!AuthCache.isAuthenticated(name)) {
             return;
         }
 
-        plugin.getDatabase().getAuthUserRepository().getUser(player.getUsername())
+        boolean recovery = args[0].equalsIgnoreCase("recovery");
+        if (args.length != 2) {
+            VelocityUtils.sendMessage(player, recovery ? CachedComponents.IMP.player.totp.recoveryUsage : CachedComponents.IMP.player.totp.disableUsage);
+            return;
+        }
+
+        if (recovery && (!MainConfig.IMP.auth.totp.enabled || MainConfig.IMP.auth.totp.recoveryCodesAmount <= 0)) {
+            VelocityUtils.sendMessage(player, CachedComponents.IMP.player.totp.recoveryDisabled);
+            return;
+        }
+
+        playerLock.execute(name, () -> database.getAuthUserRepository().getUser(name)
                 .thenCompose(user -> {
                     if (user == null) {
                         VelocityUtils.sendMessage(player, CachedComponents.IMP.player.login.notRegistered);
@@ -223,37 +239,43 @@ public class TotpCommand implements SimpleCommand {
                         totpToken = EncryptionUtils.decrypt(user.getTotpToken(), plugin.getSecretKey());
                     } catch (Exception e) {
                         plugin.getLogger().error("Error during secret decryption", e);
+                        VelocityUtils.sendMessage(player, CachedComponents.IMP.queryError);
                         return CompletableFuture.completedFuture(null);
                     }
 
-                    if (TotpManager.RECOVERY_CODE_PATTERN.matcher(args[1]).matches()) {
+                    if (!recovery && TotpManager.RECOVERY_CODE_PATTERN.matcher(args[1]).matches()) {
                         String hashedCode = TotpManager.RECOVERY_HASH.hashPassword(args[1]);
-
                         return database.getRecoveryCodeRepository().getRecoveryCode(hashedCode)
-                                .thenCompose(recoveryCode -> {
-                                    if (recoveryCode != null && recoveryCode.getUsername().equals(player.getUsername().toLowerCase(Locale.ROOT))) {
-                                        return database.getRecoveryCodeRepository().removeCodesByUsername(player.getUsername())
-                                                .thenCompose(v -> plugin.getDatabase().getAuthUserRepository().updateTotpToken(player.getUsername(), ""))
-                                                .thenAccept(v -> VelocityUtils.sendMessage(player, CachedComponents.IMP.player.totp.disabled));
-                                    } else {
+                                .thenCompose(code -> {
+                                    if (code == null || !code.getUsername().equals(name.toLowerCase(Locale.ROOT))) {
                                         VelocityUtils.sendMessage(player, CachedComponents.IMP.player.totp.wrong);
                                         return CompletableFuture.completedFuture(null);
                                     }
+                                    return disableTotp(player);
                                 });
-                    } else {
-                        if (TotpManager.TOTP_CODE_VERIFIER.isValidCode(totpToken, args[1])) {
-                            return database.getRecoveryCodeRepository().removeCodesByUsername(player.getUsername())
-                                    .thenCompose(v -> database.getAuthUserRepository().updateTotpToken(player.getUsername(), ""))
-                                    .thenAccept(v -> VelocityUtils.sendMessage(player, CachedComponents.IMP.player.totp.disabled));
-                        } else {
-                            VelocityUtils.sendMessage(player, CachedComponents.IMP.player.totp.wrong);
-                            return CompletableFuture.completedFuture(null);
-                        }
                     }
+
+                    if (!TotpManager.TOTP_CODE_VERIFIER.isValidCode(totpToken, args[1])) {
+                        VelocityUtils.sendMessage(player, CachedComponents.IMP.player.totp.wrong);
+                        return CompletableFuture.completedFuture(null);
+                    }
+
+                    if (recovery) {
+                        return generateRecoveryCodes(player)
+                                .thenRun(() -> VelocityUtils.sendMessage(player, CachedComponents.IMP.player.totp.recoveryUpdated));
+                    }
+                    return disableTotp(player);
                 })
                 .exceptionally(throwable -> {
                     VelocityUtils.sendMessage(player, CachedComponents.IMP.queryError);
                     return null;
-                });
+                }));
+    }
+
+    private CompletableFuture<Void> disableTotp(Player player) {
+        String name = player.getUsername();
+        return database.getRecoveryCodeRepository().removeCodesByUsername(name)
+                .thenCompose(v -> database.getAuthUserRepository().updateTotpToken(name, ""))
+                .thenRun(() -> VelocityUtils.sendMessage(player, CachedComponents.IMP.player.totp.disabled));
     }
 }

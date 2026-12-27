@@ -160,6 +160,9 @@ public class CachedMessages {
             public String enableUsage;
             public String verifyUsage;
             public String disableUsage;
+            public String recoveryUsage;
+            public String recoveryUpdated;
+            public String recoveryDisabled;
             public String successful;
             public String verified;
             public String disabled;
@@ -366,6 +369,9 @@ public class CachedMessages {
         player.totp.enableUsage = COLORIZER.colorize(getPrefixed(config.player.totp.enableUsage, prefixRaw));
         player.totp.verifyUsage = COLORIZER.colorize(getPrefixed(config.player.totp.verifyUsage, prefixRaw));
         player.totp.disableUsage = COLORIZER.colorize(getPrefixed(config.player.totp.disableUsage, prefixRaw));
+        player.totp.recoveryUsage = COLORIZER.colorize(getPrefixed(config.player.totp.recoveryUsage, prefixRaw));
+        player.totp.recoveryUpdated = COLORIZER.colorize(getPrefixed(config.player.totp.recoveryUpdated, prefixRaw));
+        player.totp.recoveryDisabled = COLORIZER.colorize(getPrefixed(config.player.totp.recoveryDisabled, prefixRaw));
         player.totp.successful = COLORIZER.colorize(getPrefixed(config.player.totp.successful, prefixRaw));
         player.totp.verified = COLORIZER.colorize(getPrefixed(config.player.totp.verified, prefixRaw));
         player.totp.disabled = COLORIZER.colorize(getPrefixed(config.player.totp.disabled, prefixRaw));

@@ -164,6 +164,9 @@ public class CachedComponents {
             public Component enableUsage;
             public Component verifyUsage;
             public Component disableUsage;
+            public Component recoveryUsage;
+            public Component recoveryUpdated;
+            public Component recoveryDisabled;
             public Component successful;
             public Component verified;
             public Component disabled;
@@ -370,6 +373,9 @@ public class CachedComponents {
         player.totp.enableUsage = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.player.totp.enableUsage, prefixRaw)));
         player.totp.verifyUsage = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.player.totp.verifyUsage, prefixRaw)));
         player.totp.disableUsage = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.player.totp.disableUsage, prefixRaw)));
+        player.totp.recoveryUsage = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.player.totp.recoveryUsage, prefixRaw)));
+        player.totp.recoveryUpdated = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.player.totp.recoveryUpdated, prefixRaw)));
+        player.totp.recoveryDisabled = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.player.totp.recoveryDisabled, prefixRaw)));
         player.totp.successful = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.player.totp.successful, prefixRaw)));
         player.totp.verified = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.player.totp.verified, prefixRaw)));
         player.totp.disabled = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.player.totp.disabled, prefixRaw)));

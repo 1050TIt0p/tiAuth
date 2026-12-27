@@ -25,12 +25,14 @@ import ru.matveylegenda.tiauth.cache.AuthCache;
 import ru.matveylegenda.tiauth.config.MainConfig;
 import ru.matveylegenda.tiauth.database.Database;
 import ru.matveylegenda.tiauth.util.EncryptionUtils;
+import ru.matveylegenda.tiauth.util.PlayerLock;
 
 public class TotpCommand extends Command {
     private final AuthManager authManager;
     private final TotpManager totpManager;
     private final Database database;
     private final TiAuth plugin;
+    private final PlayerLock playerLock = new PlayerLock();
     private final SecretGenerator secretGenerator = new DefaultSecretGenerator();
     private final RecoveryCodeGenerator codesGenerator = new RecoveryCodeGenerator();
 
@@ -51,7 +53,8 @@ public class TotpCommand extends Command {
 
         String name = player.getName();
 
-        if (args.length == 1 && !args[0].equalsIgnoreCase("enable") && !args[0].equalsIgnoreCase("disable")) {
+        if (args.length == 1 && !args[0].equalsIgnoreCase("enable") && !args[0].equalsIgnoreCase("disable")
+                && !args[0].equalsIgnoreCase("recovery")) {
             if (AuthCache.isTotpPending(name)) {
                 totpManager.processTotpChallenge(player, args[0]);
                 return;
@@ -72,8 +75,8 @@ public class TotpCommand extends Command {
             handleEnable(player, args);
         } else if (args[0].equalsIgnoreCase("verify")) {
             handleVerify(player, args);
-        } else if (args[0].equalsIgnoreCase("disable")) {
-            handleDisable(player, args);
+        } else if (args[0].equalsIgnoreCase("disable") || args[0].equalsIgnoreCase("recovery")) {
+            handleDisableOrRecovery(player, args);
         } else {
             BungeeUtils.sendMessage(player, CachedMessages.IMP.player.totp.usage);
         }
@@ -134,24 +137,8 @@ public class TotpCommand extends Command {
                     tokenMessage.setClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, secret));
                     player.sendMessage(tokenMessage);
 
-                    String[] codes = codesGenerator.generateCodes(MainConfig.IMP.auth.totp.recoveryCodesAmount);
-                    String[] hashedCodes = new String[codes.length];
-
-                    for (int i = 0; i < codes.length; i++) {
-                        hashedCodes[i] = TotpManager.RECOVERY_HASH.hashPassword(codes[i]);
-                    }
-
-                    return database.getRecoveryCodeRepository().removeCodesByUsername(player.getName())
-                            .thenCompose(v -> database.getRecoveryCodeRepository().addCodes(hashedCodes, player.getName()))
-                            .thenAccept(result -> {
-                                String codesStr = String.join(", ", codes);
-                                String recoveryMsg = CachedMessages.IMP.player.totp.recovery.replace("{0}", codesStr);
-                                BaseComponent recoveryMessage = TextComponent.fromLegacy(recoveryMsg);
-                                recoveryMessage.setClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, codesStr));
-                                player.sendMessage(recoveryMessage);
-
-                                BungeeUtils.sendMessage(player, CachedMessages.IMP.player.totp.verified);
-                            });
+                    return generateRecoveryCodes(player)
+                            .thenRun(() -> BungeeUtils.sendMessage(player, CachedMessages.IMP.player.totp.verified));
                 })
                 .exceptionally(throwable -> {
                     BungeeUtils.sendMessage(player, CachedMessages.IMP.queryError);
@@ -197,13 +184,42 @@ public class TotpCommand extends Command {
         }
     }
 
-    private void handleDisable(ProxiedPlayer player, String[] args) {
-        if (args.length != 2) {
-            BungeeUtils.sendMessage(player, CachedMessages.IMP.player.totp.disableUsage);
+    private CompletableFuture<Void> generateRecoveryCodes(ProxiedPlayer player) {
+        String[] codes = codesGenerator.generateCodes(MainConfig.IMP.auth.totp.recoveryCodesAmount);
+        String[] hashedCodes = new String[codes.length];
+
+        for (int i = 0; i < codes.length; i++) {
+            hashedCodes[i] = TotpManager.RECOVERY_HASH.hashPassword(codes[i]);
+        }
+
+        return database.getRecoveryCodeRepository().replaceCodesByUsername(player.getName(), hashedCodes)
+                .thenRun(() -> {
+                    String codesStr = String.join(", ", codes);
+                    String recoveryMsg = CachedMessages.IMP.player.totp.recovery.replace("{0}", codesStr);
+                    BaseComponent recoveryMessage = TextComponent.fromLegacy(recoveryMsg);
+                    recoveryMessage.setClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, codesStr));
+                    player.sendMessage(recoveryMessage);
+                });
+    }
+
+    private void handleDisableOrRecovery(ProxiedPlayer player, String[] args) {
+        String name = player.getName();
+        if (!AuthCache.isAuthenticated(name)) {
             return;
         }
 
-        plugin.getDatabase().getAuthUserRepository().getUser(player.getName())
+        boolean recovery = args[0].equalsIgnoreCase("recovery");
+        if (args.length != 2) {
+            BungeeUtils.sendMessage(player, recovery ? CachedMessages.IMP.player.totp.recoveryUsage : CachedMessages.IMP.player.totp.disableUsage);
+            return;
+        }
+
+        if (recovery && (!MainConfig.IMP.auth.totp.enabled || MainConfig.IMP.auth.totp.recoveryCodesAmount <= 0)) {
+            BungeeUtils.sendMessage(player, CachedMessages.IMP.player.totp.recoveryDisabled);
+            return;
+        }
+
+        playerLock.execute(name, () -> database.getAuthUserRepository().getUser(name)
                 .thenCompose(user -> {
                     if (user == null) {
                         BungeeUtils.sendMessage(player, CachedMessages.IMP.player.login.notRegistered);
@@ -221,37 +237,43 @@ public class TotpCommand extends Command {
                         totpToken = EncryptionUtils.decrypt(user.getTotpToken(), plugin.getSecretKey());
                     } catch (Exception e) {
                         plugin.getLogger().log(Level.SEVERE, "Error during secret decryption", e);
+                        BungeeUtils.sendMessage(player, CachedMessages.IMP.queryError);
                         return CompletableFuture.completedFuture(null);
                     }
 
-                    if (TotpManager.RECOVERY_CODE_PATTERN.matcher(args[1]).matches()) {
+                    if (!recovery && TotpManager.RECOVERY_CODE_PATTERN.matcher(args[1]).matches()) {
                         String hashedCode = TotpManager.RECOVERY_HASH.hashPassword(args[1]);
-
                         return database.getRecoveryCodeRepository().getRecoveryCode(hashedCode)
-                                .thenCompose(recoveryCode -> {
-                                    if (recoveryCode != null && recoveryCode.getUsername().equals(player.getName().toLowerCase(Locale.ROOT))) {
-                                        return database.getRecoveryCodeRepository().removeCodesByUsername(player.getName())
-                                                .thenCompose(v -> plugin.getDatabase().getAuthUserRepository().updateTotpToken(player.getName(), ""))
-                                                .thenAccept(v -> BungeeUtils.sendMessage(player, CachedMessages.IMP.player.totp.disabled));
-                                    } else {
+                                .thenCompose(code -> {
+                                    if (code == null || !code.getUsername().equals(name.toLowerCase(Locale.ROOT))) {
                                         BungeeUtils.sendMessage(player, CachedMessages.IMP.player.totp.wrong);
                                         return CompletableFuture.completedFuture(null);
                                     }
+                                    return disableTotp(player);
                                 });
-                    } else {
-                        if (TotpManager.TOTP_CODE_VERIFIER.isValidCode(totpToken, args[1])) {
-                            return database.getRecoveryCodeRepository().removeCodesByUsername(player.getName())
-                                    .thenCompose(v -> database.getAuthUserRepository().updateTotpToken(player.getName(), ""))
-                                    .thenAccept(v -> BungeeUtils.sendMessage(player, CachedMessages.IMP.player.totp.disabled));
-                        } else {
-                            BungeeUtils.sendMessage(player, CachedMessages.IMP.player.totp.wrong);
-                            return CompletableFuture.completedFuture(null);
-                        }
                     }
+
+                    if (!TotpManager.TOTP_CODE_VERIFIER.isValidCode(totpToken, args[1])) {
+                        BungeeUtils.sendMessage(player, CachedMessages.IMP.player.totp.wrong);
+                        return CompletableFuture.completedFuture(null);
+                    }
+
+                    if (recovery) {
+                        return generateRecoveryCodes(player)
+                                .thenRun(() -> BungeeUtils.sendMessage(player, CachedMessages.IMP.player.totp.recoveryUpdated));
+                    }
+                    return disableTotp(player);
                 })
                 .exceptionally(throwable -> {
                     BungeeUtils.sendMessage(player, CachedMessages.IMP.queryError);
                     return null;
-                });
+                }));
+    }
+
+    private CompletableFuture<Void> disableTotp(ProxiedPlayer player) {
+        String name = player.getName();
+        return database.getRecoveryCodeRepository().removeCodesByUsername(name)
+                .thenCompose(v -> database.getAuthUserRepository().updateTotpToken(name, ""))
+                .thenRun(() -> BungeeUtils.sendMessage(player, CachedMessages.IMP.player.totp.disabled));
     }
 }
