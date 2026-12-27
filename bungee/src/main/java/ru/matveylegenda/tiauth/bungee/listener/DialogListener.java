@@ -1,6 +1,7 @@
 package ru.matveylegenda.tiauth.bungee.listener;
 
 import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 import net.md_5.bungee.api.connection.ProxiedPlayer;
 import net.md_5.bungee.api.event.CustomClickEvent;
 import net.md_5.bungee.api.plugin.Listener;
@@ -18,25 +19,34 @@ public class DialogListener implements Listener {
 
     @EventHandler
     public void onCustomClick(CustomClickEvent event) {
+        boolean login = event.getId().equals("minecraft:tiauth_login");
+        if (!login && !event.getId().equals("minecraft:tiauth_register")) {
+            return;
+        }
+
+        event.setCancelled(true);
         ProxiedPlayer player = event.getPlayer();
-        JsonObject jsonObject = event.getData().getAsJsonObject();
+        if (player == null || !(event.getData() instanceof JsonObject data)) {
+            return;
+        }
 
-        if (event.getId().equals("minecraft:tiauth_login")) {
-            String password = jsonObject.get("password").getAsString().trim();
+        if (!(data.get("password") instanceof JsonPrimitive value) || !value.isString()) {
+            return;
+        }
+
+        String password = value.getAsString().trim();
+        if (login) {
             authManager.loginPlayer(player, password);
+            return;
         }
 
-        if (event.getId().equals("minecraft:tiauth_register")) {
-            String password = jsonObject.get("password").getAsString().trim();
-            String repeatPassword;
-
-            if (MainConfig.IMP.auth.repeatPasswordWhenRegister) {
-                repeatPassword = jsonObject.get("repeatPassword").getAsString().trim();
-            } else {
-                repeatPassword = password;
+        String repeatPassword = password;
+        if (MainConfig.IMP.auth.repeatPasswordWhenRegister) {
+            if (!(data.get("repeatPassword") instanceof JsonPrimitive repeat) || !repeat.isString()) {
+                return;
             }
-
-            authManager.registerPlayer(player, password, repeatPassword);
+            repeatPassword = repeat.getAsString().trim();
         }
+        authManager.registerPlayer(player, password, repeatPassword);
     }
 }
