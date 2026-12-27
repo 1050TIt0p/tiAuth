@@ -173,6 +173,7 @@ public class AuthManager {
                         }
 
                         if (plugin.getTotpManager().requireTotpChallenge(player, user)) {
+                            clearAuthDialog(player);
                             return CompletableFuture.completedFuture(null);
                         }
 
