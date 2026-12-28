@@ -7,7 +7,6 @@ import ru.matveylegenda.tiauth.bungee.TiAuth;
 import ru.matveylegenda.tiauth.bungee.manager.AuthManager;
 import ru.matveylegenda.tiauth.bungee.storage.CachedMessages;
 import ru.matveylegenda.tiauth.bungee.util.BungeeUtils;
-import ru.matveylegenda.tiauth.cache.SessionCache;
 
 public class UnregisterCommand implements AdminSubcommand {
     private final TiAuth plugin;
@@ -40,7 +39,6 @@ public class UnregisterCommand implements AdminSubcommand {
 
                     ProxiedPlayer player = plugin.getProxy().getPlayer(playerName);
                     if (player != null) {
-                        SessionCache.removePlayer(playerName);
                         player.disconnect(TextComponent.fromLegacy(CachedMessages.IMP.player.unregister.success));
                     }
 

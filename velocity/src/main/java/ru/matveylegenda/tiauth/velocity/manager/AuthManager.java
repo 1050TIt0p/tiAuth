@@ -119,11 +119,8 @@ public class AuthManager {
                             return CompletableFuture.completedFuture(null);
                         }
 
-                        return database.getAuthUserRepository().deleteUser(name)
-                                .thenAccept(result -> {
-                                    SessionCache.removePlayer(name);
-                                    player.disconnect(CachedComponents.IMP.player.unregister.success);
-                                });
+                        return deleteAccount(name)
+                                .thenRun(() -> player.disconnect(CachedComponents.IMP.player.unregister.success));
                     })
                     .whenComplete((result, throwable) -> {
                         if (throwable != null) {
@@ -133,9 +130,17 @@ public class AuthManager {
     }
 
     public CompletableFuture<Boolean> unregisterUser(String username) {
-        return database.getAuthUserRepository().deleteUser(username)
+        return deleteAccount(username)
                 .thenApply(result -> true)
                 .exceptionally(throwable -> false);
+    }
+
+    private CompletableFuture<Void> deleteAccount(String username) {
+        return database.getAuthUserRepository().deleteUser(username)
+                .thenRun(() -> {
+                    SessionCache.removePlayer(username);
+                    PremiumCache.removePremium(username);
+                });
     }
 
     public void loginPlayer(Player player, String password) {
@@ -286,7 +291,7 @@ public class AuthManager {
                     String sessionIP = SessionCache.getIP(name);
                     String remoteIp = VelocityUtils.getIp(player);
 
-                    if (PremiumCache.isPremium(name) || (sessionIP != null && sessionIP.equals(remoteIp))) {
+                    if (user != null && (PremiumCache.isPremium(name) || remoteIp.equals(sessionIP))) {
                         AuthCache.setAuthenticated(name);
                         database.getAuthUserRepository().updateLastLogin(name, remoteIp);
 

@@ -2,7 +2,6 @@ package ru.matveylegenda.tiauth.velocity.command.admin;
 
 import com.velocitypowered.api.command.CommandSource;
 import com.velocitypowered.api.proxy.ProxyServer;
-import ru.matveylegenda.tiauth.cache.SessionCache;
 import ru.matveylegenda.tiauth.velocity.TiAuth;
 import ru.matveylegenda.tiauth.velocity.manager.AuthManager;
 import ru.matveylegenda.tiauth.velocity.storage.CachedComponents;
@@ -37,10 +36,8 @@ public class UnregisterCommand implements AdminSubcommand {
                         return;
                     }
 
-                    proxy.getPlayer(playerName).ifPresent(player -> {
-                        SessionCache.removePlayer(playerName);
-                        player.disconnect(CachedComponents.IMP.player.unregister.success);
-                    });
+                    proxy.getPlayer(playerName).ifPresent(player ->
+                            player.disconnect(CachedComponents.IMP.player.unregister.success));
 
                     VelocityUtils.sendMessage(
                             sender,
