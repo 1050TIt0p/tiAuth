@@ -7,7 +7,7 @@ val targetJavaVersion = 21
 
 allprojects {
     group = "ru.matveylegenda"
-    version = "1.5.2"
+    version = "1.6.0"
 
     repositories {
         mavenCentral()
