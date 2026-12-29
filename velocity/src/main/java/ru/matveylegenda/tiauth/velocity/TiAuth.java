@@ -34,6 +34,7 @@ import ru.matveylegenda.tiauth.velocity.manager.AuthManager;
 import ru.matveylegenda.tiauth.velocity.manager.AutoBackupManager;
 import ru.matveylegenda.tiauth.velocity.manager.TaskManager;
 import ru.matveylegenda.tiauth.velocity.manager.TotpManager;
+import ru.matveylegenda.tiauth.velocity.util.ForwardingResolver;
 
 import java.io.File;
 import java.io.IOException;
@@ -260,7 +261,8 @@ public final class TiAuth {
             try {
                 LibraryLoader.RustLib lib = LibraryLoader.loadOrDownloadLib(limboPath);
 
-                this.worker = new PicoLimboRunner(MainConfig.IMP.servers.virtualServerPort, configFile, lib);
+                this.worker = new PicoLimboRunner(MainConfig.IMP.servers.virtualServerPort, configFile, lib,
+                        MainConfig.IMP.servers.virtualServerAutoForwarding ? ForwardingResolver.resolve() : null);
 
                 limboTask = server.getScheduler().buildTask(this, worker).schedule();
 

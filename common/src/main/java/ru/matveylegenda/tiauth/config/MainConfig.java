@@ -73,6 +73,12 @@ public class MainConfig extends YamlSerializable {
         public boolean useVirtualServer = false;
 
         @Comment({
+                @CommentValue("Автоматически настраивать форвардинг PicoLimbo при каждом запуске прокси"),
+                @CommentValue("Отключите, чтобы настраивать раздел [forwarding] в picolimbo/config.toml вручную")
+        })
+        public boolean virtualServerAutoForwarding = true;
+
+        @Comment({
                 @CommentValue("Порт виртуального сервера")
         })
         public int virtualServerPort = 65535;

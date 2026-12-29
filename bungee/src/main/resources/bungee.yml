@@ -4,3 +4,4 @@ version: 1.6.0
 main: ru.matveylegenda.tiauth.bungee.TiAuth
 softDepends:
   - floodgate
+  - BungeeGuard

@@ -17,6 +17,7 @@ import ru.matveylegenda.tiauth.bungee.manager.AuthManager;
 import ru.matveylegenda.tiauth.bungee.manager.AutoBackupManager;
 import ru.matveylegenda.tiauth.bungee.manager.TaskManager;
 import ru.matveylegenda.tiauth.bungee.manager.TotpManager;
+import ru.matveylegenda.tiauth.bungee.util.ForwardingResolver;
 import ru.matveylegenda.tiauth.config.MainConfig;
 import ru.matveylegenda.tiauth.config.MessagesConfig;
 import ru.matveylegenda.tiauth.database.Database;
@@ -312,7 +313,8 @@ public final class TiAuth extends Plugin {
             try {
                 LibraryLoader.RustLib lib = LibraryLoader.loadOrDownloadLib(limboPath);
 
-                this.worker = new PicoLimboRunner(MainConfig.IMP.servers.virtualServerPort, configFile, lib);
+                this.worker = new PicoLimboRunner(MainConfig.IMP.servers.virtualServerPort, configFile, lib,
+                        MainConfig.IMP.servers.virtualServerAutoForwarding ? ForwardingResolver.resolve(getProxy()) : null);
 
                 getProxy().getScheduler().runAsync(this, worker);
 

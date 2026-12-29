@@ -31,6 +31,7 @@ subprojects {
         implementation("com.github.ben-manes.caffeine:caffeine:3.2.4")
         implementation("net.elytrium:serializer:1.1.1")
         implementation("dev.samstevens.totp:totp:1.7.1")
+        implementation("com.electronwill.night-config:toml:3.8.3")
 
         compileOnly("org.geysermc.floodgate:api:2.2.5-SNAPSHOT")
 
@@ -87,6 +88,7 @@ tasks.shadowJar {
     relocate("org.jspecify", "ru.matveylegenda.tiauth.thirdparty.org.jspecify")
     relocate("net.elytrium.serializer", "ru.matveylegenda.tiauth.thirdparty.net.elytrium.serializer")
     relocate("dev.samstevens.totp", "ru.matveylegenda.tiauth.thirdparty.dev.samstevens.totp")
+    relocate("com.electronwill.nightconfig", "ru.matveylegenda.tiauth.thirdparty.com.electronwill.nightconfig")
     relocate("net.byteflux", "ru.matveylegenda.tiauth.thirdparty.net.byteflux")
 
     exclude("net/kyori/**")

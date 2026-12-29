@@ -1,13 +1,12 @@
 package ru.matveylegenda.tiauth.picolimbo;
 
 import com.sun.jna.Pointer;
+import org.jetbrains.annotations.Nullable;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
-
-import org.jetbrains.annotations.Nullable;
 
 public class PicoLimboRunner implements Runnable {
     private final int port;
@@ -17,16 +16,21 @@ public class PicoLimboRunner implements Runnable {
     @Nullable
     private volatile Pointer cancellation_token;
 
-    public PicoLimboRunner(int port, Path configPath, LibraryLoader.RustLib lib) {
+    public PicoLimboRunner(int port, Path configPath, LibraryLoader.RustLib lib,
+                           @Nullable PicoLimboForwarding forwarding) throws IOException {
         this.port = port;
         this.configPath = configPath;
         this.lib = lib;
+
+        extractResource("/picolimbo/spawn.schem", configPath.resolveSibling("spawn.schem"));
+        extractResource("/picolimbo/config.toml", configPath);
+        if (forwarding != null) {
+            forwarding.apply(configPath);
+        }
     }
 
     @Override
     public void run() {
-        extractDefaultFiles();
-
         String[] args = new String[]{
                 "pico_limbo_java_wrapper",
                 "--config", configPath.toString(),
@@ -48,31 +52,17 @@ public class PicoLimboRunner implements Runnable {
         }
     }
 
-    private void extractDefaultFiles() {
-        Path limboFolder = configPath.getParent();
-
-        try {
-            Path schematicPath = limboFolder.resolve("spawn.schem");
-            extractResource("/picolimbo/spawn.schem", schematicPath);
-
-            extractResource("/picolimbo/config.toml", configPath);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-
-    private void extractResource(String resourcePath, Path targetPath) throws Exception {
+    private void extractResource(String resourcePath, Path targetPath) throws IOException {
         if (Files.exists(targetPath)) {
             return;
         }
 
         try (InputStream in = getClass().getResourceAsStream(resourcePath)) {
             if (in == null) {
-                System.err.println(resourcePath + " = null!!!!!!!!!!!!");
-                return;
+                throw new IOException("Missing PicoLimbo resource: " + resourcePath);
             }
 
-            Files.copy(in, targetPath, StandardCopyOption.REPLACE_EXISTING);
+            Files.copy(in, targetPath);
         }
     }
 }
