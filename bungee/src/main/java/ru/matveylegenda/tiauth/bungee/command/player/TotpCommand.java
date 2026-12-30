@@ -130,12 +130,12 @@ public class TotpCommand extends Command {
 
                     BaseComponent qrMessage = TextComponent.fromLegacy(CachedMessages.IMP.player.totp.qr);
                     qrMessage.setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, qrUrl));
-                    player.sendMessage(qrMessage);
+                    BungeeUtils.sendMessage(player, qrMessage);
 
                     String tokenMsg = CachedMessages.IMP.player.totp.token.replace("{0}", secret);
                     BaseComponent tokenMessage = TextComponent.fromLegacy(tokenMsg);
                     tokenMessage.setClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, secret));
-                    player.sendMessage(tokenMessage);
+                    BungeeUtils.sendMessage(player, tokenMessage);
 
                     return generateRecoveryCodes(player)
                             .thenRun(() -> BungeeUtils.sendMessage(player, CachedMessages.IMP.player.totp.verified));
@@ -198,7 +198,7 @@ public class TotpCommand extends Command {
                     String recoveryMsg = CachedMessages.IMP.player.totp.recovery.replace("{0}", codesStr);
                     BaseComponent recoveryMessage = TextComponent.fromLegacy(recoveryMsg);
                     recoveryMessage.setClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, codesStr));
-                    player.sendMessage(recoveryMessage);
+                    BungeeUtils.sendMessage(player, recoveryMessage);
                 });
     }
 

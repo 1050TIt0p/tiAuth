@@ -65,6 +65,10 @@ public class TaskManager {
     }
 
     public void startAuthReminderTask(ProxiedPlayer player, String reminderMessage) {
+        if (reminderMessage.isBlank()) {
+            return;
+        }
+
         ScheduledTask task = plugin.getProxy().getScheduler().schedule(plugin, () -> {
             if (!player.isConnected()) {
                 ScheduledTask task1 = authReminderTasks.remove(player.getName());
@@ -74,10 +78,7 @@ public class TaskManager {
                 return;
             }
 
-            BungeeUtils.sendMessage(
-                    player,
-                    reminderMessage
-            );
+            BungeeUtils.sendMessage(player, reminderMessage);
         }, 0, MainConfig.IMP.auth.reminderInterval, TimeUnit.SECONDS);
 
         authReminderTasks.put(player.getName(), task);

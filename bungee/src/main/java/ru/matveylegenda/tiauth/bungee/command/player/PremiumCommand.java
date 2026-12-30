@@ -49,10 +49,16 @@ public class PremiumCommand extends Command {
         if (!premium && !confirm) {
             BaseComponent message = TextComponent.fromLegacy(messages.confirmation);
             BaseComponent button = TextComponent.fromLegacy(messages.confirmButton);
-            button.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/premium confirm"));
-            message.addExtra("\n");
-            message.addExtra(button);
-            player.sendMessage(message);
+            if (!button.toPlainText().isBlank()) {
+                button.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/premium confirm"));
+                if (message.toPlainText().isBlank()) {
+                    message = button;
+                } else {
+                    message.addExtra("\n");
+                    message.addExtra(button);
+                }
+            }
+            BungeeUtils.sendMessage(player, message);
             return;
         }
 

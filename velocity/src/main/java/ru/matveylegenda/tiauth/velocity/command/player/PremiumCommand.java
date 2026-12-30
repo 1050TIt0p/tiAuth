@@ -3,6 +3,7 @@ package ru.matveylegenda.tiauth.velocity.command.player;
 import com.velocitypowered.api.command.CommandSource;
 import com.velocitypowered.api.command.SimpleCommand;
 import com.velocitypowered.api.proxy.Player;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import ru.matveylegenda.tiauth.velocity.TiAuth;
 import ru.matveylegenda.tiauth.velocity.manager.AuthManager;
@@ -46,8 +47,12 @@ public class PremiumCommand implements SimpleCommand {
         }
 
         if (!premium && !confirm) {
-            player.sendMessage(messages.confirmation.appendNewline()
-                    .append(messages.confirmButton.clickEvent(ClickEvent.runCommand("/premium confirm"))));
+            Component message = messages.confirmation;
+            if (!messages.confirmButton.equals(Component.empty())) {
+                Component button = messages.confirmButton.clickEvent(ClickEvent.runCommand("/premium confirm"));
+                message = message.equals(Component.empty()) ? button : message.appendNewline().append(button);
+            }
+            VelocityUtils.sendMessage(player, message);
             return;
         }
 

@@ -55,13 +55,17 @@ public class TaskManager {
     }
 
     public void startAuthReminderTask(Player player, Component reminder) {
+        if (reminder.equals(Component.empty())) {
+            return;
+        }
+
         ScheduledTask task = plugin.getServer().getScheduler().buildTask(plugin, () -> {
             if (!player.isActive()) {
                 ScheduledTask old = authReminderTasks.remove(player.getUniqueId());
                 if (old != null) old.cancel();
                 return;
             }
-            player.sendMessage(reminder);
+            VelocityUtils.sendMessage(player, reminder);
         }).repeat(MainConfig.IMP.auth.reminderInterval, java.util.concurrent.TimeUnit.SECONDS).schedule();
 
         authReminderTasks.put(player.getUniqueId(), task);

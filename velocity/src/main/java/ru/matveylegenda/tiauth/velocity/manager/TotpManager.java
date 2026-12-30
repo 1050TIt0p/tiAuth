@@ -59,14 +59,14 @@ public class TotpManager {
                     .thenCompose(user -> {
                         if (user == null) {
                             AuthCache.clearTotpPending(name);
-                            player.sendMessage(CachedComponents.IMP.player.login.notRegistered);
+                            VelocityUtils.sendMessage(player, CachedComponents.IMP.player.login.notRegistered);
                             return CompletableFuture.completedFuture(null);
                         }
 
                         if (user.getTotpToken() == null || user.getTotpToken().isEmpty()) {
                             AuthCache.clearTotpPending(name);
                             return authManager.loginPlayer(player, false)
-                                    .thenRun(() -> player.sendMessage(CachedComponents.IMP.player.login.success));
+                                    .thenRun(() -> VelocityUtils.sendMessage(player, CachedComponents.IMP.player.login.success));
                         }
 
                         String totpToken;
@@ -100,7 +100,7 @@ public class TotpManager {
             plugin.getTaskManager().cancelTasks(player);
             plugin.getTaskManager().startTotpTimeoutTask(player);
             plugin.getTaskManager().startDisplayTimerTask(player, MainConfig.IMP.auth.totp.timeoutSeconds);
-            player.sendMessage(CachedComponents.IMP.player.totp.prompt);
+            VelocityUtils.sendMessage(player, CachedComponents.IMP.player.totp.prompt);
             return true;
         }
         return false;
@@ -112,7 +112,7 @@ public class TotpManager {
         AuthCache.resetTotpAttempts(lowerName);
 
         return authManager.loginPlayer(player, false)
-                .thenRun(() -> player.sendMessage(CachedComponents.IMP.player.login.success));
+                .thenRun(() -> VelocityUtils.sendMessage(player, CachedComponents.IMP.player.login.success));
     }
 
     private void processFailedTotpAttempt(Player player, String name) {
@@ -127,7 +127,7 @@ public class TotpManager {
             }
             return;
         }
-        player.sendMessage(CachedComponents.IMP.player.totp.wrong);
+        VelocityUtils.sendMessage(player, CachedComponents.IMP.player.totp.wrong);
     }
 
     private CompletableFuture<Void> processRecoveryCodeAsync(Player player, String name, String code) {

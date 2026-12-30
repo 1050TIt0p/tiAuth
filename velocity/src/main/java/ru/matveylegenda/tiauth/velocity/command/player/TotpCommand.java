@@ -129,9 +129,10 @@ public class TotpCommand implements SimpleCommand {
                     String qrUrl = MainConfig.IMP.auth.totp.qrGeneratorUrl.replace("{data}",
                             URLEncoder.encode(qrData.getUri(), StandardCharsets.UTF_8));
 
-                    player.sendMessage(CachedComponents.IMP.player.totp.qr.clickEvent(ClickEvent.openUrl(qrUrl)));
+                    VelocityUtils.sendMessage(player, CachedComponents.IMP.player.totp.qr.clickEvent(ClickEvent.openUrl(qrUrl)));
 
-                    player.sendMessage(
+                    VelocityUtils.sendMessage(
+                            player,
                             CachedComponents.IMP.player.totp.token
                                     .replaceText(builder -> builder.match(Pattern.compile("\\{0}")).replacement(secret))
                                     .clickEvent(ClickEvent.copyToClipboard(secret))
@@ -196,7 +197,8 @@ public class TotpCommand implements SimpleCommand {
                 .thenRun(() -> {
                     String codesStr = String.join(", ", codes);
 
-                    player.sendMessage(
+                    VelocityUtils.sendMessage(
+                            player,
                             CachedComponents.IMP.player.totp.recovery
                                     .replaceText(builder -> builder.match(Pattern.compile("\\{0}")).replacement(codesStr))
                                     .clickEvent(ClickEvent.copyToClipboard(codesStr))

@@ -67,7 +67,7 @@ public class AuthManager {
         String name = player.getUsername();
 
         if (!password.equals(repeatPassword)) {
-            player.sendMessage(CachedComponents.IMP.player.register.mismatch);
+            VelocityUtils.sendMessage(player, CachedComponents.IMP.player.register.mismatch);
             if (supportsDialog(player)) {
                 showLoginDialog(player, CachedComponents.IMP.player.dialog.notifications.mismatch);
             }
@@ -81,7 +81,7 @@ public class AuthManager {
         playerLock.execute(name, () -> database.getAuthUserRepository().getUser(name)
                     .thenCompose(user -> {
                         if (user != null) {
-                            player.sendMessage(CachedComponents.IMP.player.register.alreadyRegistered);
+                            VelocityUtils.sendMessage(player, CachedComponents.IMP.player.register.alreadyRegistered);
                             return CompletableFuture.completedFuture(null);
                         }
 
@@ -110,12 +110,12 @@ public class AuthManager {
         playerLock.execute(name, () -> database.getAuthUserRepository().getUser(name)
                     .thenCompose(user -> {
                         if (user == null) {
-                            player.sendMessage(CachedComponents.IMP.player.login.notRegistered);
+                            VelocityUtils.sendMessage(player, CachedComponents.IMP.player.login.notRegistered);
                             return CompletableFuture.completedFuture(null);
                         }
 
                         if (!hash.verifyPassword(password, user.getPassword())) {
-                            player.sendMessage(CachedComponents.IMP.player.checkPassword.wrongPassword);
+                            VelocityUtils.sendMessage(player, CachedComponents.IMP.player.checkPassword.wrongPassword);
                             return CompletableFuture.completedFuture(null);
                         }
 
@@ -124,7 +124,7 @@ public class AuthManager {
                     })
                     .whenComplete((result, throwable) -> {
                         if (throwable != null) {
-                            player.sendMessage(CachedComponents.IMP.queryError);
+                            VelocityUtils.sendMessage(player, CachedComponents.IMP.queryError);
                         }
                     }));
     }
@@ -147,17 +147,17 @@ public class AuthManager {
         String name = player.getUsername();
 
         if (AuthCache.isAuthenticated(name)) {
-            player.sendMessage(CachedComponents.IMP.player.login.alreadyLogged);
+            VelocityUtils.sendMessage(player, CachedComponents.IMP.player.login.alreadyLogged);
             return;
         }
 
         if (AuthCache.isTotpPending(name)) {
-            player.sendMessage(CachedComponents.IMP.player.totp.prompt);
+            VelocityUtils.sendMessage(player, CachedComponents.IMP.player.totp.prompt);
             return;
         }
 
         if (AuthCache.isPendingVerification(name)) {
-            player.sendMessage(CachedComponents.IMP.player.login.alreadyLogged);
+            VelocityUtils.sendMessage(player, CachedComponents.IMP.player.login.alreadyLogged);
             return;
         }
 
@@ -168,7 +168,7 @@ public class AuthManager {
         playerLock.execute(name, () -> database.getAuthUserRepository().getUser(name)
                     .thenCompose(user -> {
                         if (user == null) {
-                            player.sendMessage(CachedComponents.IMP.player.login.notRegistered);
+                            VelocityUtils.sendMessage(player, CachedComponents.IMP.player.login.notRegistered);
                             return CompletableFuture.completedFuture(null);
                         }
 
@@ -209,21 +209,21 @@ public class AuthManager {
         playerLock.execute(name, () -> database.getAuthUserRepository().getUser(name)
                     .thenCompose(user -> {
                         if (user == null) {
-                            player.sendMessage(CachedComponents.IMP.player.login.notRegistered);
+                            VelocityUtils.sendMessage(player, CachedComponents.IMP.player.login.notRegistered);
                             return CompletableFuture.completedFuture(null);
                         }
 
                         if (!hash.verifyPassword(oldPassword, user.getPassword())) {
-                            player.sendMessage(CachedComponents.IMP.player.checkPassword.wrongPassword);
+                            VelocityUtils.sendMessage(player, CachedComponents.IMP.player.checkPassword.wrongPassword);
                             return CompletableFuture.completedFuture(null);
                         }
 
                         return updatePasswordAsync(name, newPassword)
-                                .thenAccept(result -> player.sendMessage(CachedComponents.IMP.player.changePassword.success));
+                                .thenAccept(result -> VelocityUtils.sendMessage(player, CachedComponents.IMP.player.changePassword.success));
                     })
                     .whenComplete((result, throwable) -> {
                         if (throwable != null) {
-                            player.sendMessage(CachedComponents.IMP.queryError);
+                            VelocityUtils.sendMessage(player, CachedComponents.IMP.queryError);
                         }
                     }));
     }
@@ -252,15 +252,15 @@ public class AuthManager {
                     .thenAccept(result -> {
                         if (enabled) {
                             PremiumCache.addPremium(name);
-                            player.sendMessage(CachedComponents.IMP.player.premium.enabled);
+                            VelocityUtils.sendMessage(player, CachedComponents.IMP.player.premium.enabled);
                         } else {
                             PremiumCache.removePremium(name);
-                            player.sendMessage(CachedComponents.IMP.player.premium.disabled);
+                            VelocityUtils.sendMessage(player, CachedComponents.IMP.player.premium.disabled);
                         }
                     })
                     .whenComplete((result, throwable) -> {
                         if (throwable != null) {
-                            player.sendMessage(CachedComponents.IMP.queryError);
+                            VelocityUtils.sendMessage(player, CachedComponents.IMP.queryError);
                         }
                     }));
     }
@@ -383,7 +383,7 @@ public class AuthManager {
 
         return registerUserAsync(name, password, ip)
                 .thenRun(() -> {
-                    player.sendMessage(CachedComponents.IMP.player.register.success);
+                    VelocityUtils.sendMessage(player, CachedComponents.IMP.player.register.success);
                     AuthCache.setAuthenticated(name);
                     SessionCache.addPlayer(name, ip);
                     taskManager.cancelTasks(player);
@@ -424,7 +424,7 @@ public class AuthManager {
     }
 
     private CompletableFuture<Void> processSuccessfulLoginAsync(Player player, String name) {
-        player.sendMessage(CachedComponents.IMP.player.login.success);
+        VelocityUtils.sendMessage(player, CachedComponents.IMP.player.login.success);
         return authenticatePlayer(player, name, false);
     }
 
@@ -580,7 +580,7 @@ public class AuthManager {
             Component chat,
             Component dialog
     ) {
-        player.sendMessage(chat);
+        VelocityUtils.sendMessage(player, chat);
 
         if (!AuthCache.isAuthenticated(player.getUsername()) && supportsDialog(player)) {
             showLoginDialog(player, dialog);

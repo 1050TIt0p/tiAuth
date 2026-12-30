@@ -2,6 +2,7 @@ package ru.matveylegenda.tiauth.bungee.util;
 
 import lombok.experimental.UtilityClass;
 import net.md_5.bungee.api.CommandSender;
+import net.md_5.bungee.api.chat.BaseComponent;
 import net.md_5.bungee.api.chat.TextComponent;
 import net.md_5.bungee.api.connection.ProxiedPlayer;
 
@@ -14,7 +15,14 @@ public class BungeeUtils {
         if (message.isBlank()) {
             return;
         }
-        sender.sendMessage(TextComponent.fromLegacy(message));
+        sendMessage(sender, TextComponent.fromLegacy(message));
+    }
+
+    public void sendMessage(CommandSender sender, BaseComponent message) {
+        if (message.toPlainText().isBlank()) {
+            return;
+        }
+        sender.sendMessage(message);
     }
 
     public String getIp(ProxiedPlayer player) {
