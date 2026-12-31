@@ -40,15 +40,19 @@ import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 
 public class AuthManager {
 
     private final PlayerLock playerLock = new PlayerLock();
+    private final Map<ProxiedPlayer, String> initialServers = new ConcurrentHashMap<>();
     private final TiAuth plugin;
     private final Database database;
     private final TaskManager taskManager;
@@ -271,6 +275,9 @@ public class AuthManager {
 
     public void forceAuth(ProxiedPlayer player, PostLoginEvent event) {
         String name = player.getName();
+        if (event != null && event.getTarget() != null) {
+            initialServers.put(player, event.getTarget().getName());
+        }
 
         database.getAuthUserRepository().getUser(name)
                 .whenComplete((user, throwable) -> {
@@ -297,7 +304,7 @@ public class AuthManager {
                         database.getAuthUserRepository().updateLastLogin(name, remoteIp);
 
                         if (event != null) {
-                            ServerInfo backend = getBackend(player).orElse(null);
+                            ServerInfo backend = resolveBackend(player).orElse(null);
                             setInitialServer(player, event, backend, CachedMessages.IMP.player.kick.backendServerUnavailable);
                         } else {
                             connectToBackend(player);
@@ -437,6 +444,8 @@ public class AuthManager {
 
                     if (playerRegisterEvent.isMoveToBackendServer()) {
                         connectToBackend(player);
+                    } else {
+                        clearInitialServer(player);
                     }
                 });
     }
@@ -485,6 +494,8 @@ public class AuthManager {
 
         if (playerAuthEvent.isMoveToBackendServer()) {
             connectToBackend(player);
+        } else {
+            clearInitialServer(player);
         }
 
         return CompletableFuture.completedFuture(null);
@@ -556,16 +567,35 @@ public class AuthManager {
         connect(player, authServer, CachedMessages.IMP.player.kick.authServerUnavailable);
     }
 
+    public void clearInitialServer(ProxiedPlayer player) {
+        initialServers.remove(player);
+    }
+
     private void connectToBackend(ProxiedPlayer player) {
-        getBackend(player).ifPresentOrElse(
+        resolveBackend(player).ifPresentOrElse(
                 server -> connect(player, server, CachedMessages.IMP.player.kick.backendServerUnavailable),
                 () -> player.disconnect(TextComponent.fromLegacy(CachedMessages.IMP.player.kick.backendServerUnavailable))
         );
     }
 
-    private Optional<ServerInfo> getBackend(ProxiedPlayer player) {
-        return getForcedBackend(player)
-                .or(this::getDefaultBackend);
+    private Optional<ServerInfo> resolveBackend(ProxiedPlayer player) {
+        String initial = initialServers.remove(player);
+        MainConfig.Servers servers = MainConfig.IMP.servers;
+        if (!servers.isAutoBackend()) {
+            return getForcedBackend(player).or(this::getDefaultBackend);
+        }
+
+        if (initial != null && !initial.equalsIgnoreCase(servers.auth)) {
+            return Optional.ofNullable(plugin.getProxy().getServerInfo(initial))
+                    .filter(server -> server.canAccess(player));
+        }
+
+        return player.getPendingConnection().getListener().getServerPriority().stream()
+                .filter(name -> !name.equalsIgnoreCase(servers.auth))
+                .map(plugin.getProxy()::getServerInfo)
+                .filter(Objects::nonNull)
+                .filter(server -> server.canAccess(player))
+                .findFirst();
     }
 
     private Optional<ServerInfo> getForcedBackend(ProxiedPlayer player) {

@@ -1,7 +1,6 @@
 package ru.matveylegenda.tiauth.velocity.listener;
 
 import com.velocitypowered.api.event.EventTask;
-import com.velocitypowered.api.event.PostOrder;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
 import com.velocitypowered.api.event.connection.PreLoginEvent;
@@ -130,7 +129,7 @@ public class AuthListener {
         event.setGameProfile(gameProfile.withId(UuidUtils.generateOfflinePlayerUuid(event.getUsername())));
     }
 
-    @Subscribe
+    @Subscribe(priority = Short.MIN_VALUE)
     public EventTask onPlayerChooseInitialServer(PlayerChooseInitialServerEvent event) {
         Player player = event.getPlayer();
         CompletableFuture<Void> future = new CompletableFuture<>();
@@ -183,6 +182,7 @@ public class AuthListener {
     @Subscribe
     public void onDisconnect(DisconnectEvent event) {
         Player player = event.getPlayer();
+        authManager.clearInitialServer(player);
         String username = player.getUsername();
 
         if (AuthCache.isAuthenticated(username)) {

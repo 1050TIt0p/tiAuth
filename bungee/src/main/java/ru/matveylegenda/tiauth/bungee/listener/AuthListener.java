@@ -149,7 +149,7 @@ public class AuthListener implements Listener {
         }
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onPostLogin(PostLoginEvent event) {
         ProxiedPlayer player = event.getPlayer();
         event.registerIntent(plugin);
@@ -203,6 +203,7 @@ public class AuthListener implements Listener {
     @EventHandler
     public void onPlayerDisconnect(PlayerDisconnectEvent event) {
         ProxiedPlayer player = event.getPlayer();
+        authManager.clearInitialServer(player);
 
         if (AuthCache.isAuthenticated(player.getName())) {
             AuthCache.logout(player.getName());

@@ -35,14 +35,18 @@ import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 public class AuthManager {
 
     private final PlayerLock playerLock = new PlayerLock();
+    private final Map<Player, String> initialServers = new ConcurrentHashMap<>();
     private final TiAuth plugin;
     private final Database database;
     private final TaskManager taskManager;
@@ -267,6 +271,9 @@ public class AuthManager {
 
     public void forceAuth(Player player, PlayerChooseInitialServerEvent event, CompletableFuture<Void> future) {
         String name = player.getUsername();
+        if (event != null) {
+            event.getInitialServer().ifPresent(server -> initialServers.put(player, server.getServerInfo().getName()));
+        }
 
         database.getAuthUserRepository().getUser(name)
                 .whenComplete((user, throwable) -> {
@@ -296,7 +303,7 @@ public class AuthManager {
                         database.getAuthUserRepository().updateLastLogin(name, remoteIp);
 
                         if (event != null) {
-                            Optional<RegisteredServer> backend = getBackend(player);
+                            Optional<RegisteredServer> backend = resolveBackend(player);
                             setInitialServer(player, event, future, backend, CachedComponents.IMP.player.kick.backendServerUnavailable);
                         } else {
                             connectToBackend(player);
@@ -394,6 +401,8 @@ public class AuthManager {
                     plugin.getServer().getEventManager().fire(playerRegisterEvent).thenAccept(firedEvent -> {
                         if (firedEvent.isMoveToBackendServer()) {
                             connectToBackend(player);
+                        } else {
+                            clearInitialServer(player);
                         }
                     });
                 });
@@ -446,6 +455,7 @@ public class AuthManager {
                     if (firedEvent.isMoveToBackendServer()) {
                         return connectToBackend(player);
                     }
+                    clearInitialServer(player);
                     return CompletableFuture.completedFuture(null);
                 });
     }
@@ -518,8 +528,12 @@ public class AuthManager {
         }
     }
 
+    public void clearInitialServer(Player player) {
+        initialServers.remove(player);
+    }
+
     private CompletableFuture<Void> connectToBackend(Player player) {
-        return getBackend(player)
+        return resolveBackend(player)
                 .map(backend -> connect(player, backend, CachedComponents.IMP.player.kick.backendServerUnavailable))
                 .orElseGet(() -> {
                     player.disconnect(CachedComponents.IMP.player.kick.backendServerUnavailable);
@@ -527,9 +541,26 @@ public class AuthManager {
                 });
     }
 
-    private Optional<RegisteredServer> getBackend(Player player) {
-        return getForcedBackend(player)
-                .or(this::getDefaultBackend);
+    private Optional<RegisteredServer> resolveBackend(Player player) {
+        String initial = initialServers.remove(player);
+        MainConfig.Servers servers = MainConfig.IMP.servers;
+        if (!servers.isAutoBackend()) {
+            return getForcedBackend(player).or(this::getDefaultBackend);
+        }
+
+        if (initial != null && !initial.equalsIgnoreCase(servers.auth)) {
+            return plugin.getServer().getServer(initial);
+        }
+
+        var config = plugin.getServer().getConfiguration();
+        List<String> forced = player.getVirtualHost()
+                .map(host -> config.getForcedHosts().get(host.getHostString().toLowerCase(Locale.ROOT)))
+                .orElseGet(List::of);
+        return Stream.concat(forced.stream(), config.getAttemptConnectionOrder().stream())
+                .filter(name -> !name.equalsIgnoreCase(servers.auth))
+                .map(plugin.getServer()::getServer)
+                .flatMap(Optional::stream)
+                .findFirst();
     }
 
     private Optional<RegisteredServer> getForcedBackend(Player player) {

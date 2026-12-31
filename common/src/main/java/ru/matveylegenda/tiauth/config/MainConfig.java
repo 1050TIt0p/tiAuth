@@ -96,9 +96,15 @@ public class MainConfig extends YamlSerializable {
         public String auth = "auth";
 
         @Comment({
-                @CommentValue("Бэкенд сервер на который будет перемещать игроков после регистрации/авторизации")
+                @CommentValue("Куда отправить игрока после регистрации или входа"),
+                @CommentValue("auto - автоматически определяется на основе настроек прокси"),
+                @CommentValue("Чтобы указать сервер вручную, замените auto на его название, например hub")
         })
-        public String backend = "hub";
+        public String backend = "auto";
+
+        public boolean isAutoBackend() {
+            return backend.equalsIgnoreCase("auto");
+        }
 
         @NewLine
         @Comment({
@@ -129,7 +135,8 @@ public class MainConfig extends YamlSerializable {
 
         @NewLine
         @Comment({
-                @CommentValue("Если игрок подключается через указанный домен, после авторизации он направляется на соответствующий сервер"),
+                @CommentValue("При backend: auto используются настройки доменов самой прокси, этот список игнорируется"),
+                @CommentValue("При ручном выборе бэкенда здесь можно задать отдельный сервер для каждого домена"),
                 @CommentValue("Если домен не указан в списке, используется бэкенд-сервер")
         })
         public Map<String, String> forcedHosts = new LinkedHashMap<>(Map.of(
