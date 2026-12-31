@@ -46,7 +46,7 @@ import java.nio.file.Path;
 @Plugin(
         id = "tiauth",
         name = "tiAuth",
-        version = "1.6.0",
+        version = "1.6.1",
         authors = {"1050TI_top", "OverwriteMC"},
         dependencies = {
                 @Dependency(id = "packetevents", optional = true),

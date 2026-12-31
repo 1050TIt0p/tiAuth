@@ -1,6 +1,6 @@
 name: tiAuth
 author: 1050TI_top
-version: 1.6.0
+version: 1.6.1
 main: ru.matveylegenda.tiauth.bungee.TiAuth
 softDepends:
   - floodgate
