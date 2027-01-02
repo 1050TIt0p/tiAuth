@@ -18,6 +18,10 @@ public class VelocityUtils {
     public final Pattern TIME = Pattern.compile("\\{time}");
     public final Pattern ATTEMPTS = Pattern.compile("\\{attempts}");
     public final Pattern BACKUP = Pattern.compile("\\{backup}");
+    public final Pattern PAGE = Pattern.compile("\\{page}");
+    public final Pattern PAGES = Pattern.compile("\\{pages}");
+    public final Pattern DATE = Pattern.compile("\\{date}");
+    public final Pattern SIZE = Pattern.compile("\\{size}");
     public final Pattern REG_DATE = Pattern.compile("\\{reg_date}");
     public final Pattern LAST_LOGIN = Pattern.compile("\\{last_login}");
     public final Pattern REG_IP = Pattern.compile("\\{reg_ip}");

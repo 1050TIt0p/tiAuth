@@ -14,20 +14,110 @@ import java.nio.file.DirectoryIteratorException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.attribute.FileTime;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.logging.Level;
+import java.util.regex.Pattern;
 import java.util.zip.Deflater;
 import java.util.zip.DeflaterOutputStream;
 import java.util.zip.InflaterInputStream;
 
-final class BackupStorage {
+public final class BackupStorage {
+    public static final String FILE_EXTENSION = ".backup";
+    public static final String AUTO_PREFIX = "auto/";
+    private static final Pattern NAME_PATTERN = Pattern.compile("^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$");
+    private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")
+            .withZone(ZoneId.systemDefault());
     private static final Gson GSON = new Gson();
+
+    public record BackupEntry(String name, Instant created, long size) {
+        public String formattedDate() {
+            return DATE_FORMAT.format(created);
+        }
+
+        public String formattedSize() {
+            if (size < 1024) {
+                return size + " B";
+            }
+            if (size < 1024 * 1024) {
+                return String.format(Locale.ROOT, "%.1f KiB", size / 1024.0);
+            }
+            if (size < 1024 * 1024 * 1024) {
+                return String.format(Locale.ROOT, "%.1f MiB", size / (1024.0 * 1024));
+            }
+            return String.format(Locale.ROOT, "%.1f GiB", size / (1024.0 * 1024 * 1024));
+        }
+    }
+
+    public static String normalizeName(String name) {
+        if (name.toLowerCase(Locale.ROOT).endsWith(FILE_EXTENSION)) {
+            return name.substring(0, name.length() - FILE_EXTENSION.length());
+        }
+        return name;
+    }
+
+    public static boolean isValidName(String name) {
+        return NAME_PATTERN.matcher(name).matches();
+    }
+
+    public static List<String> getBackupNames(Path directory, String input) {
+        String prefix = input.toLowerCase(Locale.ROOT);
+        try {
+            return list(directory).stream()
+                    .map(BackupEntry::name)
+                    .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(prefix))
+                    .sorted()
+                    .toList();
+        } catch (IOException | DirectoryIteratorException | SecurityException ignored) {
+            return List.of();
+        }
+    }
+
+    static List<BackupEntry> list(Path directory) throws IOException {
+        if (Files.notExists(directory, LinkOption.NOFOLLOW_LINKS) || Files.isSymbolicLink(directory)) {
+            return List.of();
+        }
+
+        List<BackupEntry> entries = new ArrayList<>();
+        addEntries(entries, directory, "");
+        Path auto = directory.resolve("auto");
+        if (Files.isDirectory(auto, LinkOption.NOFOLLOW_LINKS)) {
+            addEntries(entries, auto, AUTO_PREFIX);
+        }
+        return entries;
+    }
+
+    private static void addEntries(List<BackupEntry> entries, Path directory, String prefix) throws IOException {
+        try (DirectoryStream<Path> files = Files.newDirectoryStream(directory, "*" + FILE_EXTENSION)) {
+            for (Path file : files) {
+                String name = normalizeName(file.getFileName().toString());
+                if (!isValidName(name)) {
+                    continue;
+                }
+
+                try {
+                    BasicFileAttributes attributes = Files.readAttributes(file, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+                    if (attributes.isRegularFile()) {
+                        FileTime created = attributes.creationTime();
+                        if (created.toMillis() == 0) {
+                            created = attributes.lastModifiedTime();
+                        }
+                        entries.add(new BackupEntry(prefix + name, created.toInstant(), attributes.size()));
+                    }
+                } catch (NoSuchFileException ignored) {}
+            }
+        }
+    }
 
     void write(Path output, BackupData data, int compressionLevel) {
         Path absoluteOutput = output.toAbsolutePath();

@@ -45,5 +45,7 @@ Authorization plugin for BungeeCord and Velocity
   - Permission: `tiauth.admin.commands.forcelogin`
 - `/tiauth logout <player>` - Clear the saved session and disconnect the player if logged in. Premium auto-login stays enabled.
   - Permission: `tiauth.admin.commands.logout`
+- `/tiauth backup list [page]` - List manual and automatic backups with creation dates and file sizes, newest first (10 per page).
+  - Permission: `tiauth.admin.commands.backup`
 - `/tiauth migrate <sourceplugin> <sourcedatabase> [file] [user] [password] [host] [port] [name]` - Migrate database from other plugins/database type
   - Permission: `tiauth.admin.commands.migrate`

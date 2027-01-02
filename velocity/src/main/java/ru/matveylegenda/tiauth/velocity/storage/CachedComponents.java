@@ -103,6 +103,12 @@ public class CachedComponents {
 
         public static class Backup {
             public Component usage;
+            public Component listUsage;
+            public Component listHeader;
+            public Component listEntry;
+            public Component listEmpty;
+            public Component invalidPage;
+            public Component listError;
             public Component invalidFileName;
             public Component invalidCompression;
             public Component alreadyExists;
@@ -335,6 +341,12 @@ public class CachedComponents {
 
         admin.backup = new Admin.Backup();
         admin.backup.usage = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.admin.backup.usage, prefixRaw)));
+        admin.backup.listUsage = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.admin.backup.listUsage, prefixRaw)));
+        admin.backup.listHeader = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.admin.backup.listHeader, prefixRaw)));
+        admin.backup.listEntry = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.admin.backup.listEntry, prefixRaw)));
+        admin.backup.listEmpty = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.admin.backup.listEmpty, prefixRaw)));
+        admin.backup.invalidPage = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.admin.backup.invalidPage, prefixRaw)));
+        admin.backup.listError = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.admin.backup.listError, prefixRaw)));
         admin.backup.invalidFileName = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.admin.backup.invalidFileName, prefixRaw)));
         admin.backup.invalidCompression = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.admin.backup.invalidCompression, prefixRaw)));
         admin.backup.alreadyExists = LEGACY.deserialize(COLORIZER.colorize(getPrefixed(config.admin.backup.alreadyExists, prefixRaw)));

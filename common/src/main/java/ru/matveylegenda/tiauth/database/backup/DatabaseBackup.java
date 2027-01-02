@@ -5,16 +5,22 @@ import ru.matveylegenda.tiauth.cache.AuthCache;
 import ru.matveylegenda.tiauth.cache.PremiumCache;
 import ru.matveylegenda.tiauth.cache.SessionCache;
 import ru.matveylegenda.tiauth.database.Database;
+import ru.matveylegenda.tiauth.database.backup.BackupStorage.BackupEntry;
 import ru.matveylegenda.tiauth.database.model.AuthUser;
 import ru.matveylegenda.tiauth.database.model.RecoveryCode;
 
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.DirectoryIteratorException;
+import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Function;
@@ -25,6 +31,9 @@ import java.util.zip.Deflater;
 
 public final class DatabaseBackup {
     public static final Logger LOGGER = Logger.getLogger("tiAuth-DatabaseBackup");
+    private static final int PAGE_SIZE = 10;
+
+    public record BackupPage(int total, int pages, List<BackupEntry> entries) {}
 
     public record RestoreResult(boolean restored, List<String> skippedAddons) {
         private static final RestoreResult FAILED = new RestoreResult(false, List.of());
@@ -61,6 +70,28 @@ public final class DatabaseBackup {
 
     public void unregisterAddon(String name) {
         addons.remove(name);
+    }
+
+    public CompletableFuture<BackupPage> listBackups(Path directory, int page) {
+        return CompletableFuture.supplyAsync(() -> {
+            List<BackupEntry> entries;
+            try {
+                entries = BackupStorage.list(directory);
+            } catch (IOException | DirectoryIteratorException | SecurityException e) {
+                LOGGER.log(Level.WARNING, "Could not list database backups", e);
+                throw new CompletionException(e);
+            }
+
+            int pages = Math.ceilDiv(entries.size(), PAGE_SIZE);
+            if (page < 1 || page > pages) {
+                return new BackupPage(entries.size(), pages, List.of());
+            }
+
+            entries.sort(Comparator.comparing(BackupEntry::created).reversed().thenComparing(BackupEntry::name));
+            int start = (page - 1) * PAGE_SIZE;
+            int end = Math.min(start + PAGE_SIZE, entries.size());
+            return new BackupPage(entries.size(), pages, List.copyOf(entries.subList(start, end)));
+        });
     }
 
     public CompletableFuture<Boolean> createBackup(File outputFile, int compressionLevel) {

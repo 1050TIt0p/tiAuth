@@ -4,29 +4,23 @@ import net.md_5.bungee.api.CommandSender;
 import ru.matveylegenda.tiauth.bungee.TiAuth;
 import ru.matveylegenda.tiauth.bungee.storage.CachedMessages;
 import ru.matveylegenda.tiauth.bungee.util.BungeeUtils;
+import ru.matveylegenda.tiauth.database.backup.BackupStorage;
 import ru.matveylegenda.tiauth.database.backup.DatabaseBackup;
 
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.regex.Pattern;
-import java.util.stream.Stream;
 
 public class BackupCommand implements AdminSubcommand {
-    private static final String FILE_EXTENSION = ".backup";
-    private static final String AUTO_PREFIX = "auto/";
-    private static final Pattern NAME_PATTERN = Pattern.compile("^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$");
     private static final DateTimeFormatter DEFAULT_NAME_FORMAT = DateTimeFormatter.ofPattern(
             "HH-mm-ss_dd-MM-yyyy"
     );
-    private static final List<String> ACTIONS = List.of("create", "restore");
+    private static final List<String> ACTIONS = List.of("create", "restore", "list");
     private static final List<String> COMPRESSION_LEVELS = List.of(
             "0", "1", "2", "3", "4", "5", "6", "7", "8", "9"
     );
@@ -55,6 +49,7 @@ public class BackupCommand implements AdminSubcommand {
         switch (args[0].toLowerCase(Locale.ROOT)) {
             case "create" -> create(sender, args);
             case "restore" -> restore(sender, args);
+            case "list" -> list(sender, args);
             default -> sendUsage(sender);
         }
     }
@@ -66,7 +61,7 @@ public class BackupCommand implements AdminSubcommand {
         }
 
         if (args.length == 2 && args[0].equalsIgnoreCase("restore")) {
-            return getBackupNames(args[1]);
+            return BackupStorage.getBackupNames(backupDirectory, args[1]);
         }
 
         if (args.length == 3 && args[0].equalsIgnoreCase("create")) {
@@ -83,9 +78,9 @@ public class BackupCommand implements AdminSubcommand {
         }
 
         String name = args.length >= 2
-                ? normalizeName(args[1])
+                ? BackupStorage.normalizeName(args[1])
                 : LocalDateTime.now().format(DEFAULT_NAME_FORMAT);
-        if (!isValidName(name)) {
+        if (!BackupStorage.isValidName(name)) {
             BungeeUtils.sendMessage(sender, CachedMessages.IMP.admin.backup.invalidFileName);
             return;
         }
@@ -140,9 +135,9 @@ public class BackupCommand implements AdminSubcommand {
             return;
         }
 
-        String name = normalizeName(args[1]);
-        boolean automatic = name.startsWith(AUTO_PREFIX);
-        if (!isValidName(automatic ? name.substring(AUTO_PREFIX.length()) : name)) {
+        String name = BackupStorage.normalizeName(args[1]);
+        boolean automatic = name.startsWith(BackupStorage.AUTO_PREFIX);
+        if (!BackupStorage.isValidName(automatic ? name.substring(BackupStorage.AUTO_PREFIX.length()) : name)) {
             BungeeUtils.sendMessage(sender, CachedMessages.IMP.admin.backup.invalidFileName);
             return;
         }
@@ -184,31 +179,51 @@ public class BackupCommand implements AdminSubcommand {
         }
     }
 
-    private List<String> getBackupNames(String input) {
-        String prefix = input.toLowerCase(Locale.ROOT);
-        List<String> names = new ArrayList<>();
-        addBackupNames(names, backupDirectory, "", prefix);
-        addBackupNames(names, backupDirectory.resolve("auto"), AUTO_PREFIX, prefix);
-        names.sort(String::compareTo);
-        return names;
-    }
-
-    private void addBackupNames(List<String> names, Path directory, String folder, String prefix) {
-        if (!Files.isDirectory(directory, LinkOption.NOFOLLOW_LINKS)) {
+    private void list(CommandSender sender, String[] args) {
+        if (args.length > 2) {
+            BungeeUtils.sendMessage(sender, CachedMessages.IMP.admin.backup.listUsage);
             return;
         }
 
-        try (Stream<Path> files = Files.list(directory)) {
-            files.filter(path -> Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS))
-                    .map(path -> path.getFileName().toString())
-                    .filter(name -> name.endsWith(FILE_EXTENSION))
-                    .map(this::normalizeName)
-                    .filter(this::isValidName)
-                    .map(name -> folder + name)
-                    .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(prefix))
-                    .forEach(names::add);
-        } catch (IOException ignored) {
+        int page;
+        try {
+            page = args.length == 2 ? Integer.parseInt(args[1]) : 1;
+        } catch (NumberFormatException exception) {
+            BungeeUtils.sendMessage(sender, CachedMessages.IMP.admin.backup.listUsage);
+            return;
         }
+        if (page < 1) {
+            BungeeUtils.sendMessage(sender, CachedMessages.IMP.admin.backup.listUsage);
+            return;
+        }
+
+        databaseBackup.listBackups(backupDirectory, page).whenComplete((result, throwable) -> {
+            CachedMessages.Admin.Backup messages = CachedMessages.IMP.admin.backup;
+            if (throwable != null) {
+                BungeeUtils.sendMessage(sender, messages.listError);
+                return;
+            }
+            if (result.total() == 0) {
+                BungeeUtils.sendMessage(sender, messages.listEmpty);
+                return;
+            }
+            if (page > result.pages()) {
+                BungeeUtils.sendMessage(sender, messages.invalidPage
+                        .replace("{pages}", String.valueOf(result.pages())));
+                return;
+            }
+
+            BungeeUtils.sendMessage(sender, messages.listHeader
+                    .replace("{total}", String.valueOf(result.total()))
+                    .replace("{page}", String.valueOf(page))
+                    .replace("{pages}", String.valueOf(result.pages())));
+            for (BackupStorage.BackupEntry entry : result.entries()) {
+                BungeeUtils.sendMessage(sender, messages.listEntry
+                        .replace("{backup}", entry.name())
+                        .replace("{date}", entry.formattedDate())
+                        .replace("{size}", entry.formattedSize()));
+            }
+        });
     }
 
     private List<String> filter(List<String> values, String input) {
@@ -219,18 +234,7 @@ public class BackupCommand implements AdminSubcommand {
     }
 
     private Path getBackupFile(String name) {
-        return backupDirectory.resolve(name + FILE_EXTENSION);
-    }
-
-    private String normalizeName(String name) {
-        if (name.toLowerCase(Locale.ROOT).endsWith(FILE_EXTENSION)) {
-            return name.substring(0, name.length() - FILE_EXTENSION.length());
-        }
-        return name;
-    }
-
-    private boolean isValidName(String name) {
-        return NAME_PATTERN.matcher(name).matches();
+        return backupDirectory.resolve(name + BackupStorage.FILE_EXTENSION);
     }
 
     private void sendUsage(CommandSender sender) {

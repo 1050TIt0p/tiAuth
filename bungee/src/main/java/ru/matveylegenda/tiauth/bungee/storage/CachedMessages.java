@@ -99,6 +99,12 @@ public class CachedMessages {
 
         public static class Backup {
             public String usage;
+            public String listUsage;
+            public String listHeader;
+            public String listEntry;
+            public String listEmpty;
+            public String invalidPage;
+            public String listError;
             public String invalidFileName;
             public String invalidCompression;
             public String alreadyExists;
@@ -331,6 +337,12 @@ public class CachedMessages {
 
         admin.backup = new Admin.Backup();
         admin.backup.usage = COLORIZER.colorize(getPrefixed(config.admin.backup.usage, prefixRaw));
+        admin.backup.listUsage = COLORIZER.colorize(getPrefixed(config.admin.backup.listUsage, prefixRaw));
+        admin.backup.listHeader = COLORIZER.colorize(getPrefixed(config.admin.backup.listHeader, prefixRaw));
+        admin.backup.listEntry = COLORIZER.colorize(getPrefixed(config.admin.backup.listEntry, prefixRaw));
+        admin.backup.listEmpty = COLORIZER.colorize(getPrefixed(config.admin.backup.listEmpty, prefixRaw));
+        admin.backup.invalidPage = COLORIZER.colorize(getPrefixed(config.admin.backup.invalidPage, prefixRaw));
+        admin.backup.listError = COLORIZER.colorize(getPrefixed(config.admin.backup.listError, prefixRaw));
         admin.backup.invalidFileName = COLORIZER.colorize(getPrefixed(config.admin.backup.invalidFileName, prefixRaw));
         admin.backup.invalidCompression = COLORIZER.colorize(getPrefixed(config.admin.backup.invalidCompression, prefixRaw));
         admin.backup.alreadyExists = COLORIZER.colorize(getPrefixed(config.admin.backup.alreadyExists, prefixRaw));
